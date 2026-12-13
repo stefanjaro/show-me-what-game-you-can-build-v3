@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07131c" />
+    <meta name="description" content="A tiny 3D office adventure about cancelling the end of the world before your lunch break." />
+    <title>The Last Shift — A Cosmic Office Adventure</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="The Last Shift game">
+      <canvas id="scene" aria-label="A miniature 3D cosmic office. Use the controls to guide your intern."></canvas>
+      <div class="screen-vignette" aria-hidden="true"></div>
+      <div class="screen-grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand-mark" href="./index.html" aria-label="The Last Shift home">
+          <span class="brand-glyph" aria-hidden="true">✳</span>
+          <span><b>THE LAST SHIFT</b><small>DEPT. OF UNFINISHED ENDINGS</small></span>
+        </a>
+        <div class="topbar-right">
+          <div class="shift-pill"><i></i><span>SHIFT <b id="shift-time">00:00</b></span></div>
+          <div class="health-pill" aria-label="Health">
+            <span class="health-label">VITALITY</span>
+            <span id="health" aria-live="polite"></span>
+          </div>
+          <button id="sound-toggle" class="icon-button" type="button" aria-label="Mute sound" title="Toggle sound">♪</button>
+          <button id="pause-button" class="icon-button pause-button" type="button" aria-label="Pause game" title="Pause">Ⅱ</button>
+        </div>
+      </header>
+
+      <section class="mission-panel" aria-live="polite">
+        <div class="mission-kicker"><span class="kicker-dot"></span><span id="act-label">SHIFT 01 / RECOVERY</span></div>
+        <h2 id="mission-title">Find the resignation letter</h2>
+        <p id="mission-copy">The Sun has left four very important pages somewhere in this office.</p>
+        <div class="progress-line">
+          <div class="progress-track"><span id="progress-fill"></span></div>
+          <b id="progress-value">0 / 4</b>
+        </div>
+        <div class="wayfinder" aria-label="Objective direction">
+          <span id="wayfinder-arrow" class="wayfinder-arrow" aria-hidden="true">↗</span>
+          <span class="wayfinder-text"><small>NAVIGATOR</small><b id="wayfinder-target">NEAREST PAGE</b></span>
+          <b id="wayfinder-distance" class="wayfinder-distance">--M</b>
+        </div>
+      </section>
+
+      <div class="boss-status" id="boss-status" aria-live="polite" hidden>
+        <span class="boss-caption">REGIONAL MANAGER · LEVEL 1 MIDDLE MANAGER</span>
+        <div class="boss-health-track"><span id="boss-health-fill"></span></div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="toast-mark" aria-hidden="true">✦</span>
+        <span id="toast-copy"></span>
+      </div>
+
+      <div class="action-prompt" id="action-prompt" aria-live="polite" hidden>
+        <kbd id="action-key">E</kbd><span id="action-copy">INTERACT</span>
+      </div>
+
+      <aside class="desktop-help" aria-label="Keyboard controls">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span>
+        <span><kbd>SHIFT</kbd> <b id="dash-status">DASH READY</b></span>
+        <span><kbd>E</kbd> INTERACT</span>
+      </aside>
+
+      <div class="mobile-controls" aria-label="Touch controls">
+        <div class="joystick" id="joystick" aria-label="Move joystick">
+          <span class="joystick-ring"></span>
+          <span class="joystick-knob" id="joystick-knob"></span>
+        </div>
+        <div class="mobile-actions">
+          <button id="action-button" class="touch-button touch-action" type="button"><span>↥</span><small>USE</small></button>
+          <button id="dash-button" class="touch-button touch-dash" type="button" aria-label="Dash" data-ready="true"><span>➤</span><small id="dash-button-label">DASH</small></button>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="modal-backdrop">
+        <section class="story-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="card-topline"><span id="modal-eyebrow">A COSMIC TEMPORARY ASSIGNMENT</span><span class="card-seal">✳</span></div>
+          <h1 id="modal-title">THE LAST SHIFT<br /><em>AT THE END OF THE WORLD</em></h1>
+          <p id="modal-body" class="modal-body"></p>
+          <div id="modal-extra" class="modal-extra"></div>
+          <div id="modal-controls" class="modal-controls" hidden></div>
+          <div id="modal-actions" class="modal-actions"></div>
+          <div class="modal-footnote"><span>NO EXPERIENCE REQUIRED</span><span>BENEFITS: ONE (1) MOON</span></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
