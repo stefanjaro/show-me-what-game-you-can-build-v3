@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>DOOM DELIVERY: Last Pizza in the Universe</title>
+<meta name="description" content="Deliver the last pizza in the universe to an eldritch god before reality gets eaten. Dodge, shoot, negotiate with Karen.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="c"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div class="meter-block">
+        <div class="meter-label">🛵 HULL</div>
+        <div class="bar"><div id="hull-fill"></div></div>
+      </div>
+      <div class="meter-block">
+        <div class="meter-label">🍕 PIZZA INTEGRITY</div>
+        <div class="bar"><div id="pizza-fill"></div></div>
+      </div>
+      <div class="meter-block">
+        <div class="meter-label">🔥 HEAT</div>
+        <div class="bar heat"><div id="heat-fill"></div></div>
+      </div>
+    </div>
+    <div id="hud-mid">
+      <div id="act-badge">ACT 1</div>
+      <div id="score-line">⭐ <span id="stars">0</span> &nbsp;·&nbsp; 🏆 <span id="score">0</span></div>
+    </div>
+    <div id="boss-bar-wrap" class="hidden">
+      <div id="boss-name">👩 KAREN, DESTROYER OF MANAGERS</div>
+      <div class="bar boss"><div id="boss-fill"></div></div>
+    </div>
+    <div id="combo" class="hidden">COMBO x2!</div>
+    <div id="warn" class="hidden">⚠</div>
+  </div>
+
+  <!-- Dialogue / story box -->
+  <div id="dialogue" class="hidden">
+    <div id="dlg-portrait">🛵</div>
+    <div id="dlg-textwrap">
+      <div id="dlg-name">DEBORAH (GPS)</div>
+      <div id="dlg-text"></div>
+      <div id="dlg-hint">tap / SPACE to continue ▸</div>
+    </div>
+  </div>
+
+  <!-- Choice buttons (Devourer quiz + ending) -->
+  <div id="choices" class="hidden"></div>
+
+  <!-- QTE mash -->
+  <div id="qte" class="hidden">
+    <div id="qte-title">RE-HEAT THE PIZZA!!</div>
+    <div id="qte-sub">MASH! TAP! SMASH THAT BUTTON!</div>
+    <div class="bar qte"><div id="qte-fill"></div></div>
+    <button id="qte-btn">🔥 MASH 🔥</button>
+    <div id="qte-timer">10</div>
+  </div>
+
+  <!-- Mobile controls -->
+  <div id="touch-ui" class="hidden">
+    <button id="btn-fire">🍕<span>FIRE</span></button>
+  </div>
+  <div id="steer-hint" class="hidden">◀ DRAG TO STEER ▶</div>
+
+  <!-- Menus -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <div id="logo-top">DOMINO'S EVENT HORIZON presents</div>
+      <h1 id="logo">DOOM<br><span>DELIVERY</span></h1>
+      <div id="tagline">🍕 The last pizza in the universe. 5 minutes till reality gets eaten. No pressure. 🍕</div>
+      <div id="story-tease">
+        Earth exploded (Dave from Accounting microwaved fish + foil).<br>
+        You are <b>Zorp</b>, half-human half-coupon delivery driver.<br>
+        Customer: <b>AZATHOTH JONES, THE DEVOURER</b>.<br>
+        Tip if you survive: <b>existence itself</b>.
+      </div>
+      <div id="howto">
+        <div><b>🖱️ DESKTOP:</b> move mouse or ←→↑↓ / WASD to steer · CLICK or SPACE to shoot</div>
+        <div><b>📱 MOBILE:</b> DRAG anywhere to steer · tap FIRE to shoot</div>
+        <div>🌶️ grab <b>chilis</b> = heat · ⭐ grab <b>stars</b> = score · 🧀 grab <b>cheese</b> = repair pizza</div>
+      </div>
+      <button id="btn-start" class="big-btn">🛵 START DELIVERY 🛵</button>
+      <button id="btn-how" class="small-btn">how to not die (lore)</button>
+      <div id="lore" class="hidden">
+        <p>📖 <b>ACT 1 – ASTEROID SUBURBS:</b> pure dodge. Don't kiss asteroids. Deborah the GPS will judge you.</p>
+        <p>📖 <b>ACT 2 – SEAGULL NEBULA:</b> space seagulls want your toppings. BLAST them with day-old breadsticks. Protect PIZZA INTEGRITY.</p>
+        <p>📖 <b>ACT 3 – THE MAW + KAREN:</b> answer the Devourer's riddles, then survive KAREN (final boss). She wants a refund for the universe. Then MASH to re-heat.</p>
+        <p>🔥 If HEAT hits 0% the pizza is cold and the universe gets eaten. Don't be the guy who delivered a cold pizza to God.</p>
+      </div>
+      <div id="best-line">🏆 best delivery: <span id="best">0</span></div>
+      <div id="mute-row"><button id="btn-mute" class="small-btn">🔊 sound: ON</button></div>
+    </div>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <div class="panel">
+      <h1 id="go-title">💥 REALITY EATEN 💥</h1>
+      <div id="go-story"></div>
+      <div id="go-stats"></div>
+      <button id="btn-retry" class="big-btn">↻ TRY AGAIN</button>
+      <button id="btn-menu1" class="small-btn">back to menu</button>
+    </div>
+  </div>
+
+  <div id="victory" class="overlay hidden">
+    <div class="panel">
+      <h1 id="win-title">⭐ 5-STAR DELIVERY ⭐</h1>
+      <div id="win-story"></div>
+      <div id="win-stats"></div>
+      <div id="win-rank"></div>
+      <button id="btn-again" class="big-btn">↻ DELIVER AGAIN</button>
+      <button id="btn-menu2" class="small-btn">back to menu</button>
+    </div>
+  </div>
+
+  <div id="act-card" class="hidden">
+    <div id="act-card-kicker">NOW ENTERING</div>
+    <div id="act-card-title">ACT 1</div>
+    <div id="act-card-sub"></div>
+  </div>
+
+  <div id="toast-wrap"></div>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
