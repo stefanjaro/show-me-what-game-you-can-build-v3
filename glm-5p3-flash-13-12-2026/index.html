@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#241b34">
+<title>REAPER TEMP — Death is on vacation. You're up.</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☠️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="vig"></div>
+  <div id="ftpool"></div>
+  <div id="toasts"></div>
+  <div id="prompts"></div>
+
+  <div id="hud" class="hidden">
+    <div id="ticker" class="paper mini">NOW SERVING #0000</div>
+    <div id="quota-box" class="paper">
+      <div class="stamp">QUOTA</div>
+      <div id="quota-num">0 / 10</div>
+      <div id="quota-bar"><i></i></div>
+    </div>
+    <div id="hp-box" class="paper mini"><span class="cup">☕</span><span class="cup">☕</span><span class="cup">☕</span><span class="cup">☕</span><span class="cup">☕</span></div>
+    <div id="backlog-box" class="paper">
+      <div class="lbl">THE BACKLOG</div>
+      <div id="backlog-pips"></div>
+      <div id="backlog-warn">IT PURRS HUNGRILY</div>
+    </div>
+    <div id="combo" class="hidden">x2</div>
+    <div id="bossbar" class="hidden">
+      <div id="boss-name">TICKETBOT-9000</div>
+      <div id="boss-bar"><i></i></div>
+      <div id="boss-sub">now serving: violence</div>
+    </div>
+    <div id="score-box" class="paper mini hidden">SCORE 0</div>
+  </div>
+
+  <div id="joy-base" class="hidden"><div id="joy-knob"></div></div>
+  <div id="touch-btns" class="hidden">
+    <button id="b-dash" class="tbtn small">DASH</button>
+    <button id="b-act" class="tbtn big">VAC</button>
+  </div>
+  <button id="b-pause" class="corner-btn hidden">⏸</button>
+  <button id="b-sound" class="corner-btn">🔊</button>
+
+  <div id="scr-title" class="screen">
+    <div id="logo-wrap">
+      <div id="logo">REAPER<br>TEMP</div>
+      <div id="logo-sub">DEATH IS ON VACATION. YOU'RE UP.</div>
+      <div id="logo-stamp" class="stamp big">UNPAID INTERNSHIP</div>
+    </div>
+    <div id="menu">
+      <button id="b-start" class="mbtn">START SHIFT</button>
+      <button id="b-how" class="mbtn ghost">HOW TO PLAY</button>
+      <button id="b-overtime" class="mbtn ghost hidden">OVERTIME MODE</button>
+    </div>
+    <div id="title-foot">a very serious workplace simulation · best with sound on</div>
+  </div>
+
+  <div id="scr-how" class="screen hidden">
+    <div class="panel">
+      <div class="panel-title">EMPLOYEE HANDBOOK (PAGE 1 OF 341)</div>
+      <div class="how-cols">
+        <div>
+          <h3>📱 TOUCH</h3>
+          <p><b>DRAG</b> anywhere to walk</p>
+          <p><b>HOLD</b> the big VAC button to vacuum souls</p>
+          <p><b>TAP</b> the VAC button to swing your scythe</p>
+          <p><b>DASH</b> button to dodge (brief invincibility)</p>
+        </div>
+        <div>
+          <h3>⌨️ DESKTOP</h3>
+          <p><b>WASD / ARROWS</b> to walk</p>
+          <p><b>HOLD LEFT MOUSE</b> to vacuum souls</p>
+          <p><b>SPACE or E</b> to swing your scythe</p>
+          <p><b>SHIFT or RIGHT MOUSE</b> to dash</p>
+        </div>
+      </div>
+      <p class="how-goal">Vacuum souls before their tickets expire — expired souls feed <b>THE BACKLOG</b>. Don't bonk anything HR-approved. Also, everything here is HR-approved, so... bonk it anyway.</p>
+      <button id="b-how-back" class="mbtn">BACK TO LOBBY</button>
+    </div>
+  </div>
+
+  <div id="card" class="overlay hidden">
+    <div class="panel card-panel">
+      <div id="card-stage" class="stamp">STAGE 1</div>
+      <div id="card-title">ORIENTATION</div>
+      <div id="card-sub">Process the lobby queue. If a machine talks to you, that's normal.</div>
+      <div id="card-tip" class="stamp tip">HOLD TO VACUUM · TAP TO SWING</div>
+      <button id="b-go" class="mbtn">CLOCK IN</button>
+    </div>
+  </div>
+
+  <div id="dlg" class="overlay hidden">
+    <div id="dlg-box" class="paper">
+      <button id="b-skip">SKIP ▸▸</button>
+      <div id="dlg-head"><span id="dlg-ava">📣</span><span id="dlg-name">PA SYSTEM</span></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-hint">tap to continue ▸</div>
+    </div>
+  </div>
+
+  <div id="banner" class="hidden"><div id="banner-main">QUOTA MET</div><div id="banner-sub">nice</div></div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-title">UNPAID BREAK</div>
+      <button id="b-resume" class="mbtn">RESUME</button>
+      <button id="b-restart" class="mbtn ghost">RESTART STAGE</button>
+      <button id="b-quit" class="mbtn ghost">QUIT TO TITLE</button>
+    </div>
+  </div>
+
+  <div id="scr-over" class="screen hidden">
+    <div class="panel">
+      <div id="over-title" class="panel-title red">TERMINATED</div>
+      <div id="over-sub">You died in the afterlife. HR would like a word.</div>
+      <div id="over-btns"></div>
+    </div>
+  </div>
+
+  <div id="scr-stats" class="screen hidden">
+    <div class="panel">
+      <div class="panel-title">PROBATION REVIEW</div>
+      <div id="stats-list"></div>
+      <div id="stats-btns"></div>
+    </div>
+  </div>
+
+  <div id="scr-credits" class="screen hidden">
+    <div class="panel">
+      <div class="panel-title">CREDITS</div>
+      <div id="credits-list"></div>
+      <div id="credits-btns"></div>
+    </div>
+  </div>
+
+  <div id="boot" class="screen"><div id="boot-txt">LOADING THE AFTERLIFE…</div></div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
