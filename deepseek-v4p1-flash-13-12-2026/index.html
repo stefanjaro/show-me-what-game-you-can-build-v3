@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#241b3a" />
+<title>PATCH ME IF YOU CAN — an NPC's last Tuesday</title>
+<meta name="description" content="A dying MMO. One unpaid quest giver. Four genre-bending patches. A hilarious 3D comedy adventure." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ffd166'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='%23241b3a' font-family='Arial Black'%3E!%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="c" aria-label="Game canvas"></canvas>
+
+  <div id="fx">
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div id="flash"></div>
+    <div id="glitchbars"></div>
+  </div>
+
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-top">
+      <div id="quest" class="chip quest hidden">
+        <span class="chip-label">QUEST</span>
+        <span id="quest-text">Collect the things</span>
+      </div>
+      <div id="wave" class="chip wave hidden"><span id="wave-text">WAVE 1</span></div>
+      <div class="hud-right">
+        <div id="timer" class="chip timer hidden">SERVER SHUTDOWN IN <b id="timer-text">30:00</b></div>
+        <button id="mute-btn" class="icon-btn" aria-label="Toggle sound" title="Toggle sound">♪</button>
+        <button id="pause-btn" class="icon-btn" aria-label="Pause" title="Pause">❚❚</button>
+      </div>
+    </div>
+
+    <div id="hearts" class="hearts hidden"></div>
+
+    <div id="boss-wrap" class="boss hidden">
+      <div class="boss-name" id="boss-name">THE PUBLISHER</div>
+      <div class="boss-bar"><div class="boss-fill" id="boss-fill"></div><div class="boss-segs"></div></div>
+      <div class="boss-sub" id="boss-sub">LIFETIME VALUE</div>
+    </div>
+
+    <div id="ammo" class="ammo hidden"></div>
+    <div id="hint-chip" class="chip hint hidden"></div>
+    <div id="control-hint" class="control-hint"></div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stick-zone" aria-label="Virtual joystick">
+      <div id="stick-base"><div id="stick-knob"></div></div>
+    </div>
+    <div id="touch-actions">
+      <button id="btn-b" class="game-btn small hidden" aria-label="Secondary action"><span id="btn-b-label">✦</span></button>
+      <button id="btn-a" class="game-btn" aria-label="Primary action"><span id="btn-a-label">▲</span></button>
+    </div>
+  </div>
+
+  <div id="dialogue" class="hidden" role="dialog" aria-live="polite">
+    <div id="dlg-box">
+      <div id="dlg-portrait"></div>
+      <div id="dlg-main">
+        <div id="dlg-name">KEVIN</div>
+        <div id="dlg-text"></div>
+      </div>
+      <div id="dlg-next">▸</div>
+    </div>
+    <div id="dlg-hintline">TAP / SPACE TO CONTINUE</div>
+  </div>
+
+  <div id="title" class="hidden">
+    <div class="title-inner">
+      <div class="title-sticker">NOW WITH 100% MORE FEELINGS</div>
+      <h1 class="logo"><span>PATCH ME</span><span>IF YOU CAN</span></h1>
+      <div class="tagline">An NPC's last Tuesday.</div>
+      <div class="title-buttons">
+        <button id="btn-start" class="big-btn">START PATCHING <span>▶</span></button>
+        <button id="btn-continue" class="big-btn alt hidden">CONTINUE <span>↻</span></button>
+      </div>
+      <div class="title-note">A short comedy adventure in 4 patches · headphones recommended</div>
+      <div class="title-foot">© 2026 OMNICORP INTERACTIVE · <span>ALL RIGHTS RESERVED UNTIL FURTHER NOTICE</span></div>
+      <button id="btn-title-sound" class="sound-toggle">SOUND: ON</button>
+    </div>
+    <div id="title-gary-hint">that's you, by the way</div>
+  </div>
+
+  <div id="card" class="hidden">
+    <div id="card-inner"></div>
+    <div id="card-next">CLICK / TAP TO CONTINUE ▸</div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+  <div id="banner" class="hidden"></div>
+
+  <div id="pause" class="hidden">
+    <div class="pause-box">
+      <h2>PAUSED</h2>
+      <p class="pause-sub">The server will wait. It has nothing else going on.</p>
+      <button id="btn-resume" class="big-btn">RESUME</button>
+      <button id="btn-restart" class="big-btn alt">RESTART THIS PATCH</button>
+      <button id="btn-quit" class="big-btn alt">QUIT TO TITLE</button>
+      <div class="pause-sound"><button id="btn-pause-sound" class="sound-toggle">SOUND: ON</button></div>
+    </div>
+  </div>
+
+  <div id="credits" class="hidden"></div>
+  <div id="fader"></div>
+  <div id="rotatehint" class="hidden">This game is happiest in portrait or landscape. You're doing great.</div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./js/three.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
