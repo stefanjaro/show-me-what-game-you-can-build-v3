@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0614">
+<title>The Cosmic Errand</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128230;</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="flash"></div>
+
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div id="hearts" aria-label="package integrity"></div>
+      <div id="score-wrap" class="hidden">
+        <div id="score-label">STAMPS</div>
+        <div id="score">0</div>
+        <div id="combo"></div>
+      </div>
+      <div id="hud-buttons">
+        <button id="mute-btn" class="hud-btn" aria-label="toggle sound">SOUND ON</button>
+        <button id="pause-btn" class="hud-btn" aria-label="pause">PAUSE</button>
+      </div>
+    </div>
+    <div id="objective" class="hidden"></div>
+    <div id="bossbar" class="hidden">
+      <div id="bossbar-label">THE CUSTOMER</div>
+      <div id="bossbar-track"><div id="bossbar-fill"></div></div>
+    </div>
+    <div id="bark" class="hidden"></div>
+  </div>
+
+  <div id="joystick" class="hidden"><div id="joy-base"></div><div id="joy-knob"></div></div>
+
+  <div id="act-banner" class="hidden">
+    <div id="act-banner-kicker">ACT I</div>
+    <div id="act-banner-title">THE COMMUTE</div>
+  </div>
+
+  <div id="dialogue" class="hidden">
+    <div id="dlg-card">
+      <div id="dlg-speaker">GARY</div>
+      <div id="dlg-text"></div>
+      <div id="dlg-hint">CLICK / SPACE</div>
+    </div>
+  </div>
+
+  <div id="title-screen">
+    <div class="title-inner">
+      <div class="title-kicker">GLUMP EXPRESS PRESENTS</div>
+      <h1>THE<br><span>COSMIC</span><br>ERRAND</h1>
+      <div class="title-sub">A delivery. A void. An unnecessary amount of paperwork.</div>
+      <button id="start-btn" class="big-btn">BEGIN THE ERRAND</button>
+      <div class="title-foot">Best played with sound. Drag or use arrow keys. Space advances dialogue.</div>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="overlay-kicker">INTERMISSION</div>
+      <h2>PAUSED</h2>
+      <p class="overlay-line">The universe will wait. It has nothing else to do.</p>
+      <button id="resume-btn" class="big-btn">RESUME</button>
+      <button id="restart-btn" class="small-btn">RESTART ACT</button>
+      <button id="quit-btn" class="small-btn">QUIT TO TITLE</button>
+    </div>
+  </div>
+
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="overlay-kicker">DELIVERY EXCEPTION</div>
+      <h2 id="gameover-title">YOU HAVE BEEN<br>RETURNED TO SENDER</h2>
+      <p id="gameover-line" class="overlay-line">It happens to the best of us. It happened to all of them.</p>
+      <button id="retry-btn" class="big-btn">TRY AGAIN</button>
+      <button id="gameover-quit" class="small-btn">QUIT TO TITLE</button>
+    </div>
+  </div>
+
+  <div id="credits-screen" class="overlay hidden">
+    <div class="overlay-card credits-card">
+      <div class="overlay-kicker">DELIVERY CONFIRMED</div>
+      <h2>THE COSMIC ERRAND</h2>
+      <div class="credits-lines" id="credits-lines"></div>
+      <button id="replay-btn" class="big-btn">DELIVER AGAIN</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
