@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sir Bubblesworth III — The Great Tank Heist</title>
+<meta name="description" content="A hilarious 3D goldfish-knight adventure across bathroom, kitchen and a vacuum boss fight. Dash, toast and triumph!">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="vignette"></div>
+  <div id="hurtFlash"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div id="hearts" class="pill" title="Health">♥♥♥♥♥</div>
+      <div>
+        <div id="combo"></div>
+      </div>
+      <div id="scorePill" class="pill"><small>SCORE</small><span id="scoreVal">0</span></div>
+    </div>
+    <div id="objectiveWrap">
+      <div id="objective"><span id="objText">Collect the air bubbles!</span> <span id="objProg"></span></div>
+      <div id="bossWrap" class="hidden">
+        <div id="bossName">VAC-5000 · EXTENDED WARRANTY OF DOOM</div>
+        <div id="bossBarOuter"><div id="bossBar"></div></div>
+      </div>
+    </div>
+    <div id="timerPill" class="pill">⏱ 0:00</div>
+    <div id="powerPill" class="pill hidden">🧈 TRIPLE TOAST <b id="powerT">10</b>s</div>
+    <div id="topBtns">
+      <button id="btnPause" class="hudbtn" aria-label="Pause">❚❚</button>
+      <button id="btnMute" class="hudbtn" aria-label="Toggle sound">♪</button>
+    </div>
+    <div id="scorePop">+100</div>
+    <div id="objArrow" class="hidden">▲</div>
+    <div id="chapterBanner">
+      <div class="ch-kicker" id="chKicker">CHAPTER 1</div>
+      <div class="ch-title" id="chTitle">THE GREAT ESCAPE</div>
+      <div class="ch-sub" id="chSub"></div>
+    </div>
+  </div>
+
+  <div id="desktopHint">WASD / Arrows — swim &nbsp;·&nbsp; SPACE — dash &nbsp;·&nbsp; Mouse / F — fire toast &nbsp;·&nbsp; P — pause</div>
+
+  <!-- Touch controls -->
+  <div id="touchUI">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div class="actBtns">
+      <button id="btnFire" class="actBtn">🍞<br>FIRE</button>
+      <button id="btnDash" class="actBtn">💨<br>DASH</button>
+    </div>
+  </div>
+
+  <!-- Dialogue -->
+  <div id="dialogue" class="hidden">
+    <div style="position:relative;width:min(820px,98vw)">
+      <button id="dlgSkip" class="ghostbtn">Skip ▸▸</button>
+      <div id="dlgBox">
+        <div id="dlgSpeaker">Narrator</div>
+        <div id="dlgText"></div>
+        <div id="dlgNext">Tap / Space ▸</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title screen -->
+  <div id="titleScreen" class="overlay">
+    <div class="panel">
+      <div class="kicker">GALAXY-BEST BUY PRESENTS NO RESPONSIBILITY WHATSOEVER</div>
+      <h1 class="game-title">SIR<br>BUBBLESWORTH III</h1>
+      <div class="tagline">🐠 The Great Tank Heist — a tiny fish. A huge vacuum. Zero adult supervision.</div>
+      <p class="story-tease">Alien salesman <b>Gary</b> has stolen Sir Bubblesworth's tank to power his mothership's coffee machine in <b>ECO MODE</b>. Armed with a hover-bowl, a goldfish-sized crown and an illegally powerful toaster cannon, one brave knight must cross the <b>Bathroom of Destiny</b>, the <b>Kitchen of Questionable Hygiene</b>, and defeat the <b>VAC-5000</b> before nap o'clock.</p>
+      <button id="btnStart" class="bigbtn">▶ PLAY — SAVE THE TANK!</button>
+      <div class="howgrid">
+        <div class="cell"><b>🏊 CHAPTER 1 · BATHROOM</b><br>Swim, collect 8 air bubbles and <b>dash through rubber ducks</b> to stun the feathered union strikers.</div>
+        <div class="cell"><b>🍞 CHAPTER 2 · KITCHEN</b><br>New weapon: <b>toaster cannon!</b> Toast 12 pests — Chef Legs the cockroach and Don Coo's pigeon mafia.</div>
+        <div class="cell"><b>🌀 CHAPTER 3 · BOSS</b><br>Fight the <b>VAC-5000</b>: dodge charges, dash out of the suck-vortex, rescue one (1) castle.</div>
+        <div class="cell"><b>🧈 POWER-UPS &amp; COMBOS</b><br>Grab <b>butter</b> for triple-toast chaos. Chain pickups &amp; kills fast to build your combo multiplier!</div>
+      </div>
+      <div class="keys">
+        <kbd>W A S D</kbd> / arrows — move · <kbd>SPACE</kbd> — dash · <kbd>MOUSE</kbd> / <kbd>F</kbd> — fire toast · <kbd>P</kbd> — pause<br>
+        📱 Mobile: thumb-stick + FIRE / DASH · sound on!
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pauseScreen" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker">TACTICAL NAP IN PROGRESS</div>
+      <h1 class="game-title" style="font-size:clamp(30px,6vw,48px)">PAUSED</h1>
+      <p class="story-tease">Sir Bubblesworth is holding his position and looking extremely heroic. Gary is using this time to upsell the pause menu.</p>
+      <button id="btnResume" class="bigbtn">▶ RESUME</button><br><br>
+      <button id="btnRestartCh" class="ghostbtn">Restart chapter</button>
+      <button id="btnQuitTitle" class="ghostbtn">Back to title</button>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div id="gameOverScreen" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker">THE TANK HAS LEFT THE CHAT</div>
+      <h1 class="game-title" style="font-size:clamp(30px,6vw,48px)">BUBBLES: DEFLATED</h1>
+      <p class="story-tease" id="goText">Our hero has been gently bonked into unconsciousness. The castle weeps. Gary offers a 0% APR nap.</p>
+      <button id="btnRetry" class="bigbtn">↻ RETRY CHAPTER</button><br><br>
+      <button id="btnGOQuit" class="ghostbtn">Back to title</button>
+    </div>
+  </div>
+
+  <!-- Victory -->
+  <div id="victoryScreen" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker">JUSTICE · HYDRATION · NAP</div>
+      <h1 class="game-title" style="font-size:clamp(30px,6vw,48px)">THE TANK IS HOME!</h1>
+      <div class="stars" id="victoryStars">★★★</div>
+      <p class="story-tease">Sir Bubblesworth III defeated a vacuum, a kitchen, and a Tuesday — before lunch. Gary got employee discount on gravel. The good gravel.</p>
+      <div class="statrow">
+        <div class="stat"><span>FINAL SCORE</span><b id="vicScore">0</b></div>
+        <div class="stat"><span>TIME</span><b id="vicTime">0:00</b></div>
+        <div class="stat"><span>MAX COMBO</span><b id="vicCombo">×1</b></div>
+      </div>
+      <button id="btnAgain" class="bigbtn">↻ PLAY AGAIN</button><br><br>
+      <button id="btnVicQuit" class="ghostbtn">Back to title</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

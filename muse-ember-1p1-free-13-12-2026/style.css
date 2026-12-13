@@ -1,0 +1,113 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1026;font-family:"Trebuchet MS","Comic Sans MS",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0}
+canvas.gl{display:block;width:100%;height:100%}
+.hidden{display:none!important}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+.hud-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;gap:8px}
+.pill{background:rgba(10,14,38,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-weight:900;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+#hearts{font-size:19px;color:#ff5d7d;text-shadow:0 2px 0 #7a1030;min-width:118px;text-align:center}
+#hearts .lost{color:#3d4468;text-shadow:none}
+#scorePill{font-size:16px;color:#ffe066;text-align:right}
+#scorePill small{display:block;font-size:10px;color:#9be7ff;letter-spacing:.12em}
+#combo{color:#ff9f43;font-size:20px;font-weight:900;text-shadow:0 2px 0 #7a2d00;min-height:26px}
+#objectiveWrap{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(92vw,560px);text-align:center}
+#objective{background:rgba(10,14,38,.78);border:2px solid #4ecdc4;border-radius:14px;padding:8px 14px;font-weight:900;font-size:clamp(13px,2.6vw,17px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#objProg{color:#ffe066}
+#bossWrap{margin-top:8px;background:rgba(10,14,38,.8);border:2px solid #ff5d7d;border-radius:12px;padding:6px 10px}
+#bossName{font-size:12px;letter-spacing:.18em;font-weight:900;color:#ffb3c2}
+#bossBarOuter{height:14px;background:#2b2140;border-radius:99px;overflow:hidden;margin-top:4px;border:1px solid #fff3}
+#bossBar{height:100%;width:100%;background:linear-gradient(90deg,#ff5d7d,#ffb703);transition:width .18s}
+#timerPill{position:absolute;top:104px;left:12px;font-size:12px;color:#cfe9ff}
+#powerPill{position:absolute;top:104px;right:12px;font-size:12px;color:#ffe9a8}
+#powerPill b{color:#ffd60a}
+#scorePop{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);font-size:clamp(24px,5vw,44px);font-weight:900;color:#ffe066;text-shadow:0 3px 0 #b45309,0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none}
+#scorePop.show{animation:poprise 1s ease-out forwards}
+@keyframes poprise{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-55%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+#chapterBanner{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);text-align:center;width:94vw;pointer-events:none;opacity:0}
+#chapterBanner.show{animation:bannerin 3s ease forwards}
+@keyframes bannerin{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.98)}}
+#chapterBanner .ch-kicker{letter-spacing:.3em;font-weight:900;color:#4ecdc4;font-size:clamp(11px,2vw,15px);text-shadow:0 2px 8px #000}
+#chapterBanner .ch-title{font-size:clamp(30px,7vw,64px);font-weight:900;line-height:1.02;text-shadow:0 4px 0 #123,0 8px 24px rgba(0,0,0,.6)}
+#chapterBanner .ch-sub{font-weight:800;color:#ffe9a8;text-shadow:0 2px 8px #000;font-size:clamp(13px,2.6vw,19px)}
+.hudbtn{pointer-events:auto;background:rgba(10,14,38,.8);color:#fff;border:2px solid rgba(255,255,255,.35);width:44px;height:44px;border-radius:50%;font-size:19px;font-weight:900;cursor:pointer}
+.hudbtn:active{transform:scale(.92)}
+#topBtns{position:absolute;top:calc(10px + 46px);right:12px;display:flex;gap:8px;pointer-events:none}
+#topBtns .hudbtn{pointer-events:auto}
+
+/* ---------- Touch controls ---------- */
+#touchUI{position:absolute;inset:0;pointer-events:none;z-index:6}
+#joyBase{position:absolute;left:18px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.10);border:3px solid rgba(255,255,255,.4);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9be7ff,#2a9d8f);border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.actBtns{position:absolute;right:16px;bottom:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:none}
+.actBtn{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:3px solid #fff;font-weight:900;font-size:14px;color:#10203a;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;font-family:inherit}
+#btnFire{background:radial-gradient(circle at 35% 30%,#ffe29a,#ff9f1c);font-size:16px}
+#btnDash{background:radial-gradient(circle at 35% 30%,#a8f0ff,#4ecdc4)}
+.actBtn:active{transform:scale(.9)}
+.actBtn.cd{opacity:.45;filter:grayscale(.6)}
+/* show touch UI only on coarse pointers or after a touch */
+#touchUI{display:none}
+body.touch-mode #touchUI.playing{display:block}
+@media (pointer:coarse){ #touchUI.playing{display:block} }
+
+/* ---------- Overlays / menus ---------- */
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at 50% 30%,rgba(20,60,110,.35),rgba(5,6,20,.72))}
+.panel{width:min(680px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(165deg,#16265e,#1d0f42 60%,#123);border:3px solid #4ecdc4;border-radius:24px;padding:22px 22px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.15)}
+.kicker{letter-spacing:.28em;font-weight:900;color:#4ecdc4;font-size:12px}
+h1.game-title{margin:8px 0 2px;font-size:clamp(34px,8vw,62px);line-height:.98;font-weight:900;background:linear-gradient(180deg,#fff7ae,#ffb703 55%,#fb8500);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.tagline{font-size:clamp(14px,3vw,19px);font-weight:800;color:#cfe9ff;margin:6px 0 4px}
+.story-tease{font-size:clamp(13px,2.6vw,16px);line-height:1.45;color:#e8ecff;margin:10px auto 14px;max-width:560px}
+.story-tease b{color:#ffe066}
+.bigbtn{pointer-events:auto;display:inline-block;background:linear-gradient(180deg,#ffd60a,#fb8500);color:#3a1500;border:3px solid #fff;border-radius:999px;padding:15px 44px;font-size:clamp(20px,4vw,27px);font-weight:900;cursor:pointer;box-shadow:0 7px 0 #9a4a00,0 14px 28px rgba(0,0,0,.5);font-family:inherit;letter-spacing:.03em}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 3px 0 #9a4a00}
+.ghostbtn{display:inline-block;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:10px 22px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit}
+.ghostbtn:active{transform:scale(.95)}
+.howgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 6px;text-align:left}
+.howgrid .cell{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.4}
+.howgrid .cell b{color:#4ecdc4}
+@media (max-width:520px){.howgrid{grid-template-columns:1fr 1fr}.howgrid .cell{font-size:11.5px;padding:8px}}
+@media (max-height:880px){
+  .panel{padding:14px 18px 12px}
+  h1.game-title{font-size:clamp(28px,6vw,44px)}
+  .story-tease{margin:6px auto 10px;font-size:13.5px}
+  .howgrid{gap:7px;margin:12px 0 4px}
+  .howgrid .cell{padding:8px 10px;font-size:12.5px}
+  .bigbtn{padding:12px 36px}
+  .keys{margin-top:6px}
+}
+.keys{font-size:12px;color:#9fb4d8;margin-top:10px;line-height:1.6}
+.keys kbd{background:#0b1026;border:1.5px solid #5b6b9a;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:900;color:#fff}
+.stars{font-size:44px;color:#ffd60a;text-shadow:0 3px 0 #9a6a00;letter-spacing:.1em;line-height:1.1}
+.stars .off{color:#39406b;text-shadow:none}
+.statrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stat{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 16px;font-weight:900}
+.stat span{display:block;font-size:10px;letter-spacing:.16em;color:#9be7ff}
+.stat b{font-size:22px;color:#ffe066}
+
+/* ---------- Dialogue ---------- */
+#dialogue{position:absolute;left:0;right:0;bottom:0;z-index:9;padding:12px;display:flex;justify-content:center;pointer-events:none}
+#dlgBox{pointer-events:auto;width:min(820px,98vw);background:linear-gradient(180deg,rgba(12,16,44,.96),rgba(18,8,40,.96));border:3px solid #ffd60a;border-radius:20px;padding:14px 18px 12px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.65)}
+#dlgSpeaker{font-weight:900;letter-spacing:.06em;font-size:clamp(13px,2.6vw,17px);color:#4ecdc4;text-transform:uppercase}
+#dlgSpeaker.narrator{color:#9fb4d8;font-style:italic}
+#dlgSpeaker.gary{color:#7bf1a8}
+#dlgText{font-size:clamp(15px,3.2vw,21px);line-height:1.42;margin:6px 0 8px;min-height:2.6em;font-weight:700}
+#dlgNext{text-align:right;color:#ffd60a;font-weight:900;font-size:13px;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+#dlgSkip{position:absolute;right:14px;top:-46px;pointer-events:auto}
+
+/* desktop hint bar */
+#desktopHint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;font-size:12px;font-weight:800;color:rgba(255,255,255,.75);background:rgba(8,10,28,.55);padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+body.touch-mode #desktopHint{display:none}
+@media (max-width:700px){#desktopHint{display:none}}
+#objArrow{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(10,14,38,.78);border:2px solid #4ecdc4;color:#ffd60a;font-size:21px;line-height:42px;text-align:center;z-index:6;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+@media (max-width:640px){
+  #objectiveWrap{top:110px;width:94vw}
+  #timerPill{top:176px}
+  #powerPill{top:176px}
+  #hearts{min-width:96px;font-size:16px;padding:6px 10px}
+  #scorePill small{display:none}
+}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,10,.42) 100%)}
+#hurtFlash{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,30,60,.55) 100%);opacity:0;transition:opacity .12s}
