@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>GET OUT, PLEASE! — A Very Polite Haunting</title>
+<meta name="description" content="You are a mild-mannered accountant-ghost who must evict a very annoying family from YOUR house. A Three.js stealth-comedy haunting.">
+<style>
+  :root{
+    --ink:#f3ead9; --ink-dim:#c9bfa8; --bg:#141a2e; --purple:#6d4fa8; --green:#7de8a0;
+    --gold:#ffcf5c; --red:#ff6b7a; --panel:rgba(16,13,32,.86);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--ink);
+    touch-action:none;user-select:none;-webkit-user-select:none;}
+  #c{position:fixed;inset:0;display:block;outline:none;}
+  .hidden{display:none !important;}
+  .nofade{opacity:0;pointer-events:none;transition:opacity .35s;}
+  .fade{opacity:1;}
+
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at center,transparent 52%,rgba(5,3,18,.55) 100%);}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:#fff;mix-blend-mode:screen;}
+
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:16;}
+  .panel{background:var(--panel);border:2px solid rgba(243,234,217,.16);border-radius:14px;
+    box-shadow:0 6px 24px rgba(0,0,0,.45);}
+
+  #topL{position:absolute;top:10px;left:10px;max-width:min(60vw,420px);padding:10px 14px;}
+  #chapTitle{font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;font-weight:bold;}
+  #objective{font-size:14px;margin-top:4px;line-height:1.35;}
+  #objective b{color:var(--green);}
+  #clockWrap{margin-top:8px;height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;position:relative;}
+  #clockFill{height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#4568d6,#b08cff);}
+  #clockMoon{position:absolute;top:-7px;font-size:14px;transform:translateX(-50%);}
+
+  #topR{position:absolute;top:10px;right:10px;padding:10px 12px;min-width:150px;}
+  #ectoWrap{display:flex;align-items:center;gap:8px;font-size:12px;}
+  #ectoBar{flex:1;height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;}
+  #ectoFill{height:100%;width:100%;background:linear-gradient(90deg,#2fbf71,#7de8a0);transition:width .12s;}
+  #scoreRow{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--ink-dim);}
+  #scoreVal{color:var(--gold);font-weight:bold;}
+  #comboChip{margin-top:8px;font-size:13px;font-weight:bold;color:var(--red);text-align:center;
+    transform:scale(0);transition:transform .15s;}
+  #comboChip.on{transform:scale(1);}
+
+  #hint{position:absolute;left:50%;bottom:21vh;transform:translateX(-50%);padding:8px 16px;
+    font-size:14px;max-width:86vw;text-align:center;opacity:0;transition:opacity .25s;}
+  #hint.on{opacity:1;}
+  #hint kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:0 6px;font-family:inherit;}
+
+  #meters{position:absolute;inset:0;overflow:hidden;}
+  .nm{position:absolute;transform:translate(-50%,-100%);text-align:center;font-size:11px;white-space:nowrap;
+    text-shadow:0 1px 3px #000;pointer-events:none;}
+  .nm .fbar{width:52px;height:6px;border-radius:4px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);margin:2px auto 0;overflow:hidden;}
+  .nm .fbar i{display:block;height:100%;background:linear-gradient(90deg,#ff9d5c,#ff6b7a);}
+  .nm .bub{display:inline-block;background:#fff;color:#222;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:bold;
+    position:relative;margin-bottom:3px;animation:bob .9s ease-in-out infinite;max-width:150px;white-space:normal;}
+  .nm .emo{font-size:16px;display:block;}
+  @keyframes bob{50%{transform:translateY(-3px);}}
+  .fl{position:absolute;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 2px 6px #000;
+    animation:floatUp 1.4s ease-out forwards;pointer-events:none;font-size:15px;}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.6);}15%{opacity:1;}
+  100%{opacity:0;transform:translate(-50%,-160%) scale(1.15);}}
+
+  #dialog{position:absolute;left:50%;bottom:calc(4vh + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(640px,94vw);padding:14px 16px;display:flex;gap:14px;z-index:20;pointer-events:auto;}
+  #dPortrait{width:64px;height:64px;flex:0 0 64px;border-radius:50%;background:#241d3f;border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;font-size:36px;}
+  #dRight{flex:1;min-width:0;}
+  #dName{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:bold;}
+  #dText{font-size:15px;line-height:1.45;margin-top:4px;min-height:3.2em;}
+  #dNext{font-size:11px;color:var(--ink-dim);text-align:right;margin-top:6px;animation:blink 1.2s infinite;}
+  @keyframes blink{50%{opacity:.3;}}
+
+  .bigCard{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    background:rgba(8,6,20,.92);pointer-events:auto;}
+  .cardInner{width:min(680px,92vw);padding:34px 30px;text-align:center;}
+  .cardInner .act{font-size:13px;letter-spacing:6px;color:var(--gold);text-transform:uppercase;}
+  .cardInner h1{font-size:clamp(26px,4.6vw,42px);margin:10px 0 4px;line-height:1.1;}
+  .cardInner h2{font-size:clamp(14px,2.4vw,18px);color:var(--ink-dim);font-weight:normal;margin-bottom:14px;font-style:italic;}
+  .cardInner p{font-size:15px;line-height:1.55;max-width:52ch;margin:0 auto 20px;}
+  .btn{pointer-events:auto;display:inline-block;background:linear-gradient(180deg,#8a63d4,#6d4fa8);color:#fff;border:none;
+    border-radius:12px;padding:13px 26px;font-size:16px;font-weight:bold;font-family:inherit;cursor:pointer;
+    box-shadow:0 4px 0 #4a3573,0 10px 24px rgba(0,0,0,.4);letter-spacing:.5px;}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4a3573;}
+  .btn.ghost{background:transparent;border:2px solid rgba(243,234,217,.3);box-shadow:none;color:var(--ink);}
+  .btnRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  #newTips{margin:6px auto 22px;max-width:60ch;text-align:left;font-size:13.5px;line-height:1.5;
+    background:rgba(125,232,160,.08);border:1px solid rgba(125,232,160,.3);border-radius:12px;padding:12px 16px;}
+  #newTips b{color:var(--green);}
+  #starsRow{font-size:44px;letter-spacing:8px;margin:6px 0 16px;}
+  #starsRow .s{opacity:.18;transition:all .3s;}
+  #starsRow .s.on{opacity:1;text-shadow:0 0 18px var(--gold);}
+
+  #menu{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 30%,#2a2153 0%,#141a2e 60%,#0a0d1c 100%);}
+  #menuInner{text-align:center;padding:20px;max-height:100vh;overflow:auto;}
+  #logo{font-size:clamp(38px,8vw,74px);line-height:.95;font-weight:900;letter-spacing:-1px;
+    text-shadow:0 6px 0 #3a2a68,0 10px 30px #000;}
+  #logo .boo{color:var(--green);font-size:.5em;vertical-align:top;text-shadow:none;}
+  #tagline{font-size:clamp(13px,2.4vw,17px);color:var(--ink-dim);margin:14px auto 30px;max-width:40ch;line-height:1.5;font-style:italic;}
+  #menuBtns{display:flex;flex-direction:column;gap:12px;align-items:center;}
+  #menuGhost{font-size:74px;display:inline-block;animation:hover 2.6s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(125,232,160,.5));}
+  @keyframes hover{50%{transform:translateY(-14px) rotate(-4deg);}}
+  #credits{margin-top:26px;font-size:11px;color:rgba(243,234,217,.4);}
+
+  #helpBox{position:fixed;inset:0;z-index:41;display:flex;align-items:center;justify-content:center;background:rgba(8,6,20,.94);overflow:auto;}
+  #helpBox .cardInner{text-align:left;}
+  #helpBox table{width:100%;border-collapse:collapse;font-size:14px;}
+  #helpBox td{padding:6px 4px;border-bottom:1px dashed rgba(255,255,255,.12);vertical-align:top;}
+  #helpBox td:first-child{color:var(--gold);white-space:nowrap;padding-right:14px;}
+
+  #touch{position:fixed;inset:0;z-index:15;pointer-events:auto;}
+  #stickBase{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.06);
+    border:2px solid rgba(255,255,255,.18);pointer-events:none;opacity:0;transition:opacity .2s;}
+  #stickKnob{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;}
+  #abBtns{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto;}
+  .abtn{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(109,79,168,.75);
+    color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+  .abtn:active{transform:scale(.92);}
+  .abtn .k{position:absolute;top:-2px;right:-2px;font-size:9px;background:#000a;border-radius:8px;padding:1px 5px;}
+  .abtn .cd{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .abtn.off{opacity:.35;}
+  #pbtn{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));
+    pointer-events:auto;}
+
+  #flyBtns{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:9px;pointer-events:auto;}
+  #flyBtns .abtn{width:50px;height:50px;font-size:16px;background:rgba(64,84,158,.75);}
+  #mortWarnWrap{position:relative;height:18px;width:132px;margin-top:6px;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden;}
+  #mortWarn{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgba(216,142,43,.8);font-size:10px;line-height:18px;
+    padding:0 6px;white-space:nowrap;transition:width .15s;}
+  .fl.spook{color:var(--red);}
+
+  #toast{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:25;padding:12px 22px;font-size:15px;
+    text-align:center;max-width:86vw;opacity:0;transition:opacity .3s;}
+  #fade{position:fixed;inset:0;background:#05031a;z-index:60;opacity:0;pointer-events:none;transition:opacity .45s;}
+
+  #paw{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;font-size:22px;opacity:.85;}
+  #paw.charge{color:var(--gold);}
+  @media (max-width:700px){
+    #topL{max-width:56vw;} #objective{font-size:12px;} #chapTitle{font-size:11px;}
+    #topR{min-width:120px;padding:8px 10px;} #dText{font-size:13.5px;} #dPortrait{width:48px;height:48px;flex-basis:48px;font-size:26px;}
+    #hint{bottom:26vh;}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<div id="hud" class="nofade">
+  <div id="topL" class="panel">
+    <div id="chapTitle"></div>
+    <div id="objective"></div>
+    <div id="clockWrap"><div id="clockFill"></div><div id="clockMoon">🌙</div></div>
+  </div>
+  <div id="topR" class="panel">
+    <div id="ectoWrap">🫧<div id="ectoBar"><div id="ectoFill"></div></div></div>
+    <div id="scoreRow"><span>SPOOK</span><span id="scoreVal">0</span></div>
+    <div id="comboChip"></div>
+    <div id="radarWrap" class="hidden" style="margin-top:6px;">
+      <div style="font-size:10px;letter-spacing:1px;color:var(--ink-dim)">📡 EMF · FUNT PROXIMITY</div>
+      <div style="height:7px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px;">
+        <div id="radarFill" style="height:100%;width:0%;background:linear-gradient(90deg,#3fd4ff,#ff6b7a);transition:width .15s;"></div>
+      </div>
+    </div>
+    <div id="mortWarnWrap" class="hidden">
+      <div id="mortWarn">☕ 9s to tea</div>
+    </div>
+    <button class="btn ghost" id="btnPause" style="margin-top:8px;padding:4px 12px;font-size:12px">⏸ PAUSE</button>
+  </div>
+  <div id="meters"></div>
+  <div id="hint" class="panel"></div>
+  <div id="dialog" class="panel hidden">
+    <div id="dPortrait">👻</div>
+    <div id="dRight">
+      <div id="dName">BARNABY</div>
+      <div id="dText"></div>
+      <div id="dNext">tap / click ▸</div>
+    </div>
+  </div>
+  <div id="paw" class="hidden">◎</div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="stickBase"><div id="stickKnob"></div></div>
+  <button class="abtn hidden" id="pbtn">⏸</button>
+  <div id="abBtns"></div>
+  <div id="flyBtns"><button class="abtn" id="flyUp">▲</button><button class="abtn" id="flyDn">▼</button></div>
+</div>
+
+<div id="menu">
+  <div id="menuInner">
+    <div id="menuGhost">👻</div>
+    <div id="logo">GET OUT,<br>PLEASE!<span class="boo">👻</span></div>
+    <div id="tagline">A Very Polite Haunting — you are a ghost accountant with one (1) house to defend and a family that will NOT leave.</div>
+    <div id="menuBtns">
+      <button class="btn" id="btnBegin">BEGIN THE HAUNTING</button>
+      <button class="btn ghost hidden" id="btnCont">RESUME NIGHT <span id="contCh"></span></button>
+      <button class="btn ghost" id="btnHelp">HOW TO SPOOK (HELP)</button>
+      <button class="btn ghost" id="btnSound">SOUND: ON 🔊</button>
+    </div>
+    <div id="credits">Built with Three.js · No assets harmed: everything here is maths, geometry and spite.</div>
+  </div>
+</div>
+
+<div id="helpBox" class="hidden">
+  <div class="cardInner panel">
+    <div class="act">House Rules</div>
+    <h1>How to Spook 👻</h1>
+    <div id="helpRows"></div>
+    <div style="margin-top:18px"><button class="btn" id="btnHelpClose">CLOSE THE COFFIN LID</button></div>
+  </div>
+</div>
+
+<div id="chapCard" class="bigCard hidden"><div class="cardInner panel"></div></div>
+<div id="resultCard" class="bigCard hidden"><div class="cardInner panel"></div></div>
+
+<div id="toast" class="panel"></div>
+<div id="fade"></div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
