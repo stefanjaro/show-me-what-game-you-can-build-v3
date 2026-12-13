@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>CUBICLE QUEST — The Meaning of Linda</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><canvas id="game"></canvas></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<div id="ui">
+  <div id="topButtons">
+    <button class="iconBtn" id="muteBtn" aria-label="Toggle sound">♪</button>
+    <button class="iconBtn" id="pauseBtn" aria-label="Pause">II</button>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="hudRow">
+      <div id="hudLeft">
+        <div id="actName">FLOOR 1 — THE COMMUTE</div>
+        <div id="hearts"></div>
+      </div>
+      <div id="hudRight">
+        <div id="score">0</div>
+        <div id="scoreLabel">QUEST SCORE</div>
+      </div>
+    </div>
+    <div id="meterWrap"><div id="meter"></div></div>
+    <div id="meterLabel">DISTANCE TO ELEVATOR</div>
+  </div>
+
+  <div id="toastLayer"></div>
+  <div id="banner" class="hidden"></div>
+
+  <div id="menu" class="screen">
+    <div class="menuCard">
+      <div class="kicker">A FIVE-FLOOR CORPORATE ODYSSEY</div>
+      <h1 class="title">CUBICLE<br><span>QUEST</span></h1>
+      <div class="subtitle">THE MEANING OF LINDA</div>
+      <p class="blurb">Dave works on floor 4.5. Today he learned the universe is a spreadsheet — and Linda hasn't saved it since 2014.</p>
+      <div class="menuBtns">
+        <button id="startBtn" class="bigBtn">CLOCK IN ▸</button>
+        <button id="howBtn" class="ghostBtn">HOW TO SURVIVE</button>
+      </div>
+      <div class="footnote">Best: <span id="bestScore">0</span> · Audio on · Made with three.js</div>
+    </div>
+  </div>
+
+  <div id="how" class="screen hidden">
+    <div class="panel">
+      <h2>EMPLOYEE HANDBOOK (abridged)</h2>
+      <div class="howGrid">
+        <div><b>DESKTOP</b><br>Arrows / WASD to move, SPACE to jump or fire, click to act. Number keys 1–3 for choices.</div>
+        <div><b>MOBILE</b><br>On-screen buttons and swipe gestures. Every floor is fully playable with your thumbs.</div>
+        <div><b>THE RULE</b><br>Each floor plays differently. Watch the briefing, read the signs, and don't trust Linda.</div>
+        <div><b>THE POINT</b><br>Reach the penthouse, confront Linda, and ask the question nobody has ever dared ask.</div>
+      </div>
+      <button id="howBack" class="bigBtn">BACK TO THE GRIND</button>
+    </div>
+  </div>
+
+  <div id="story" class="screen hidden">
+    <div class="storyCard">
+      <div id="storyTag" class="kicker">INTEROFFICE MEMO</div>
+      <h2 id="storyTitle"></h2>
+      <div id="storyText"></div>
+      <div id="storyChoices" class="hidden"></div>
+      <button id="storyBtn" class="bigBtn">CONTINUE ▸</button>
+    </div>
+  </div>
+
+  <div id="gameover" class="screen hidden">
+    <div class="panel">
+      <div class="kicker">INCIDENT REPORT FILED</div>
+      <h2 id="goTitle">YOU WERE... RESTRUCTURED</h2>
+      <p id="goText"></p>
+      <div class="menuBtns">
+        <button id="retryBtn" class="bigBtn">RETRY THIS FLOOR ▸</button>
+        <button id="menuBtn" class="ghostBtn">QUIT (UNPAID)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="touchLayer" class="hidden">
+    <div id="stick" class="hidden"><div id="stickKnob"></div></div>
+    <div id="touchButtons"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(!window.THREE){document.write('<scr'+'ipt src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/scr'+'ipt>');}</script>
+<script src="game.js"></script>
+</body>
+</html>
