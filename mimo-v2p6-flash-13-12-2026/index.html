@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0a1e" />
+<meta name="description" content="COO-COO 2026: a 3D absurdist comedy platformer about a pigeon running for president." />
+<title>COO-COO 2026 — The Pigeon Campaign</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A6%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+
+<div id="ui">
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div id="hearts"></div>
+      <div id="objective"></div>
+      <div id="score"></div>
+    </div>
+    <div id="bossbar" class="hidden">
+      <div id="bossname">CHAIRMAN CLUCKINGTON</div>
+      <div id="bossbartrack"><div id="bossfill"></div></div>
+    </div>
+    <div id="combo" class="hidden"></div>
+    <div id="ability">
+      <div class="ab" id="ab1"><div class="abico">A</div><div class="ablab">JUMP</div><div class="abfill" id="ab1f"></div></div>
+      <div class="ab" id="ab2"><div class="abico">B</div><div class="ablab">DASH</div><div class="abfill" id="ab2f"></div></div>
+    </div>
+    <div id="warn" class="hidden"></div>
+  </div>
+
+  <!-- ================= DIALOGUE ================= -->
+  <div id="dialog" class="hidden">
+    <canvas id="portrait" width="180" height="180"></canvas>
+    <div id="dialog-body">
+      <div id="speaker">SIR COO</div>
+      <div id="line">&nbsp;</div>
+      <div id="dialog-hint">TAP / SPACE</div>
+    </div>
+  </div>
+
+  <!-- ================= CHAPTER BANNER ================= -->
+  <div id="banner" class="hidden">
+    <div id="banner-num"></div>
+    <div id="banner-title"></div>
+    <div id="banner-sub"></div>
+  </div>
+
+  <div id="floaters"></div>
+
+  <!-- ================= TOUCH CONTROLS ================= -->
+  <div id="touch" class="hidden">
+    <div id="stick"><div id="knob"></div></div>
+    <div id="btns">
+      <button class="abtn" id="btn2" aria-label="secondary"><span class="abtn-l">B</span></button>
+      <button class="abtn" id="btn1" aria-label="primary"><span class="abtn-l">A</span></button>
+    </div>
+  </div>
+
+  <!-- ================= TITLE ================= -->
+  <div id="title" class="screen">
+    <div id="logo">
+      <div class="logo-main"><span class="lg-a">COO</span><span class="lg-b">-</span><span class="lg-a">COO</span></div>
+      <div class="logo-year">2&thinsp;0&thinsp;2&thinsp;6</div>
+      <div class="logo-tag">A&nbsp;PIGEON&nbsp;FOR&nbsp;PRESIDENT</div>
+    </div>
+    <div id="menu"></div>
+    <div id="title-foot">
+      <span class="foot-note">100% LAB-GROWN BREAD CRUMBS · NO PIGEONS WERE ELECTED WITHOUT CONSENT</span>
+    </div>
+  </div>
+
+  <!-- ================= CONTROLS ================= -->
+  <div id="controls" class="screen hidden">
+    <div class="panel">
+      <h2 class="panel-h">HOW TO BE A BIRD</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl-col"><h3>DESKTOP</h3>
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows — waddle</p>
+          <p><kbd>SPACE</kbd> — primary action (jump / fire / throw)</p>
+          <p><kbd>SHIFT</kbd> — secondary action (dash / slide / special)</p>
+          <p><kbd>MOUSE</kbd> — aim where it matters</p>
+          <p><kbd>ESC</kbd> — pause</p>
+        </div>
+        <div class="ctrl-col"><h3>MOBILE</h3>
+          <p>Left thumb — the big pad moves you around.</p>
+          <p>Right thumb — <b>A</b> and <b>B</b> do the thing.</p>
+          <p>Tap the screen to advance dialogue.</p>
+          <p>Rotate to landscape for maximum pigeon.</p>
+        </div>
+      </div>
+      <div class="panel-actions"><button class="btn" id="ctrl-back">BACK</button></div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE ================= -->
+  <div id="pause" class="screen hidden">
+    <div class="panel">
+      <h2 class="panel-h">PAUSED</h2>
+      <p class="panel-p">The campaign will wait. The bread will not.</p>
+      <div class="panel-actions">
+        <button class="btn" id="pause-resume">RESUME</button>
+        <button class="btn ghost" id="pause-controls">CONTROLS</button>
+        <button class="btn ghost" id="pause-restart">RESTART CHAPTER</button>
+        <button class="btn ghost" id="pause-quit">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= END / STATS ================= -->
+  <div id="stats" class="screen hidden">
+    <div class="panel wide">
+      <h2 class="panel-h" id="stats-h">CAMPAIGN COMPLETE</h2>
+      <p class="panel-p" id="stats-p"></p>
+      <div id="stats-grid"></div>
+      <div class="panel-actions"><button class="btn" id="stats-again">RUN IT BACK</button></div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div id="vignette"></div>
+  <div id="scanlines"></div>
+  <div id="flash"></div>
+  <div id="fade"></div>
+</div>
+
+<!-- ================= LOADING ================= -->
+<div id="loading">
+  <div class="load-inner">
+    <div class="load-bird">🕊️</div>
+    <div class="load-bar"><div id="load-fill"></div></div>
+    <div id="load-tip">TIP: Pigeons can't look up. It's a whole thing.</div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
