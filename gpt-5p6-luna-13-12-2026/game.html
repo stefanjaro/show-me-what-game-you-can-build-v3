@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090b1f" />
+    <meta name="description" content="Pigeon Protocol: The Moon Is on PTO - a ridiculous 3D rooftop adventure." />
+    <title>Pigeon Protocol: The Moon Is on PTO</title>
+    <link rel="stylesheet" href="./game.css" />
+  </head>
+  <body>
+    <main id="game-shell" aria-label="Pigeon Protocol game">
+      <canvas id="game-canvas" aria-label="Three dimensional game world"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="scanlines" aria-hidden="true"></div>
+
+      <section id="hud" class="hud" aria-live="polite">
+        <div class="hud-block mission-block">
+          <div class="eyebrow" id="chapter-label">CHAPTER 01 / ROOFTOP</div>
+          <div class="mission-title" id="mission-title">Find the missing moon</div>
+          <div class="mission-detail" id="mission-detail">Collect moon shards before the owls notice.</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span id="progress-label">MOON SHARDS</span><span id="progress-count">0 / 8</span></div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+        <div class="hud-block stats-block">
+          <div class="stat-line"><span class="stat-name">SCORE</span><strong id="score-value">000000</strong></div>
+          <div class="stat-line"><span class="stat-name">TIME</span><strong id="time-value">75.0</strong></div>
+          <div class="stat-line hearts-line"><span class="stat-name">LUCK</span><span id="heart-value" class="hearts">***</span></div>
+        </div>
+      </section>
+
+      <section id="boss-hud" class="boss-hud" aria-live="polite">
+        <div class="boss-name"><span class="boss-dot"></span> THE CAT CEO <span class="boss-subtitle">/ DARKNESS INC.</span></div>
+        <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+        <div class="boss-meta"><span>BOARDROOM SECURITY</span><span id="boss-count">5 / 5</span></div>
+      </section>
+
+      <div id="energy-pips" class="energy-pips" aria-label="Coo energy"><span></span><span></span><span></span></div>
+      <div id="toast" class="toast" role="status"></div>
+
+      <section id="start-screen" class="screen visible">
+        <div class="screen-inner title-inner">
+          <div class="title-stamp">A THREE-DIMENSIONAL ROOFTOP OPERA</div>
+          <h1>PIGEON<br /><em>PROTOCOL</em></h1>
+          <p class="subtitle">THE MOON IS ON PTO</p>
+          <p class="intro-copy">The moon has called in sick. A cat executive has stolen the night. Only one pigeon has the clearance, the courage, and the suspiciously small necktie to fix it.</p>
+          <button id="start-button" class="primary-button" type="button"><span>START THE NIGHT SHIFT</span><b>-></b></button>
+          <div class="microcopy">A tiny adventure about big celestial workplace violations</div>
+        </div>
+        <div class="start-orbit orbit-one" aria-hidden="true"></div>
+        <div class="start-orbit orbit-two" aria-hidden="true"></div>
+        <div class="start-moon" aria-hidden="true"><span></span></div>
+      </section>
+
+      <section id="story-screen" class="screen screen-dark" aria-hidden="true">
+        <div class="story-card">
+          <div id="story-kicker" class="eyebrow">NIGHT SHIFT MEMO 01</div>
+          <h2 id="story-title">A moon in the hand is worth two in the bush.</h2>
+          <p id="story-copy">Last night the moon emailed: OUT OF OFFICE. The city has 90 seconds before owls begin running customer support.</p>
+          <div class="story-rule"></div>
+          <div class="story-bottom"><span id="story-objective">OBJECTIVE: RETRIEVE THE SHARDS</span><button id="story-button" class="primary-button compact" type="button"><span>GET TO WORK</span><b>-></b></button></div>
+        </div>
+      </section>
+
+      <section id="end-screen" class="screen screen-dark" aria-hidden="true">
+        <div class="story-card end-card">
+          <div class="eyebrow">NIGHT SHIFT COMPLETE / 04:17 AM</div>
+          <h2 id="end-title">The moon is back on the clock.</h2>
+          <p id="end-copy">The city survived. The cat has pivoted into a podcast. Your performance review says: "surprisingly pigeon-shaped."</p>
+          <div class="final-score"><span>FINAL SCORE</span><strong id="final-score-value">000000</strong></div>
+          <button id="replay-button" class="primary-button compact" type="button"><span>RUN IT BACK</span><b>-></b></button>
+        </div>
+      </section>
+
+      <div id="controls-hint" class="controls-hint"><span>WASD / ARROWS</span> MOVE <i></i><span>SPACE</span> ACTION <i></i><span>SHIFT</span> FLAP</div>
+
+      <section id="touch-controls" class="touch-controls" aria-label="Touch controls">
+        <div class="dpad" aria-label="Move">
+          <button class="touch-key touch-up" data-key="ArrowUp" aria-label="Move up">^</button>
+          <button class="touch-key touch-left" data-key="ArrowLeft" aria-label="Move left">&lt;</button>
+          <button class="touch-key touch-down" data-key="ArrowDown" aria-label="Move down">v</button>
+          <button class="touch-key touch-right" data-key="ArrowRight" aria-label="Move right">&gt;</button>
+        </div>
+        <div class="action-controls">
+          <button id="touch-dash" class="round-control dash-control" type="button"><span>FLAP</span></button>
+          <button id="touch-action" class="round-control action-control" type="button"><span id="touch-action-label">COO</span></button>
+        </div>
+      </section>
+
+      <button id="mute-button" class="mute-button" type="button" aria-label="Mute sound">SOUND ON</button>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
