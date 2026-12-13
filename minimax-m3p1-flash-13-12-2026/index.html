@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07060d" />
+<meta name="description" content="MAINSTORY - a fourth-wall-busting 3D adventure where the game rewrites itself and you have to fight for your own canon." />
+<meta property="og:title" content="MAINSTORY" />
+<meta property="og:description" content="A game about being written. Collect MacGuffins, fight the same cube, play the theme song, then build the level that traps your own golden self." />
+<title>MAINSTORY — A Game About Being Written</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307060d'/%3E%3Crect x='7' y='10' width='18' height='14' rx='2' fill='%2300e5ff'/%3E%3Crect x='11' y='14' width='10' height='2' fill='%2307060d'/%3E%3C/svg%3E">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="chapterTag">CH.1</div>
+      <div id="objective">—</div>
+    </div>
+    <div class="hud-right">
+      <div id="statRow"></div>
+    </div>
+    <div id="comboWrap" class="hidden"><span id="comboNum">0</span><span class="combo-label">COMBO</span></div>
+    <div id="bossBar" class="hidden"><div id="bossName">BOSS</div><div class="bar"><div id="bossFill"></div></div></div>
+  </div>
+
+  <!-- ============ DIALOGUE ============ -->
+  <div id="dialogue" class="hidden">
+    <canvas id="portrait" width="190" height="190"></canvas>
+    <div class="dlg-main">
+      <div id="dlgName">NARRATOR</div>
+      <p id="dlgText"></p>
+    </div>
+    <div id="dlgNext">▼</div>
+  </div>
+
+  <!-- ============ LYRICS / RHYTHM ============ -->
+  <div id="lyricBar" class="hidden"><div id="lyricText"></div></div>
+  <div id="rhythmPads" class="hidden">
+    <button data-lane="0"><span>A</span></button>
+    <button data-lane="1"><span>S</span></button>
+    <button data-lane="2"><span>D</span></button>
+  </div>
+
+  <!-- ============ TOUCH CONTROLS ============ -->
+  <div id="touch" class="hidden">
+    <div id="stickZone">
+      <div id="stickBase"><div id="stickKnob"></div></div>
+    </div>
+    <div id="touchButtons">
+      <button class="tbtn" data-btn="jump">A</button>
+      <button class="tbtn tbtn-sm" data-btn="action">B</button>
+      <button class="tbtn tbtn-sm" data-btn="special">S</button>
+      <button class="tbtn tbtn-sm" data-btn="interact">E</button>
+    </div>
+  </div>
+
+  <!-- ============ TITLE ============ -->
+  <div id="title" class="overlay">
+    <div class="title-glow"></div>
+    <div class="title-inner">
+      <div class="buildline">MAINSTORY BUILD 4411 &nbsp;·&nbsp; PROGRESS 87% &nbsp;·&nbsp; DO NOT DISTRIBUTE</div>
+      <h1 class="game-title" data-text="MAINSTORY">MAINSTORY</h1>
+      <div class="subtitle">a game about being written</div>
+      <p class="blurb">You were cast as the hero. The game has other plans.<br>Collect the MacGuffins. Survive the arena. Play the theme song.<br>Then build the level that traps your own golden self.</p>
+      <div class="menu">
+        <button id="btnContinue" class="mbtn primary">CONTINUE <small id="contHint"></small></button>
+        <button id="btnNew" class="mbtn">NEW GAME</button>
+        <button id="btnHow" class="mbtn">HOW TO PLAY</button>
+        <button id="btnEndings" class="mbtn">ENDINGS SEEN <small id="endCount">0/4</small></button>
+      </div>
+      <div class="foot">best played with sound &amp; headphones &nbsp;·&nbsp; touch or keyboard</div>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <div id="how" class="overlay hidden">
+    <div class="panel">
+      <h2>HOW TO PLAY</h2>
+      <div class="ctrl-grid">
+        <div><b>WASD / Arrows</b><span>Move</span></div>
+        <div><b>Space</b><span>Jump / Confirm</span></div>
+        <div><b>J / Click</b><span>Attack / Advance</span></div>
+        <div><b>Shift</b><span>Dodge</span></div>
+        <div><b>K / Right-click</b><span>Special (Game Over)</span></div>
+        <div><b>E</b><span>Interact / Place block</span></div>
+        <div><b>Drag screen</b><span>Look around</span></div>
+        <div><b>R</b><span>Retry chapter</span></div>
+      </div>
+      <p class="note">On phones: left thumb steers, right thumb taps A / B / S / E.</p>
+      <p class="note">The game may change genre without warning. That is not a bug. That is the story.</p>
+      <button class="mbtn" id="btnHowClose">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <div class="menu">
+        <button id="btnResume" class="mbtn primary">RESUME</button>
+        <button id="btnRetry" class="mbtn">RETRY CHAPTER</button>
+        <button id="btnMute" class="mbtn">SOUND: ON</button>
+        <button id="btnQuit" class="mbtn">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TRANSITION CARD ============ -->
+  <div id="transition" class="hidden">
+    <div class="trans-inner">
+      <div id="transKicker">GENRE SHIFT</div>
+      <h2 id="transTitle"></h2>
+      <p id="transSub"></p>
+      <div id="transBar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- ============ CHOICE ============ -->
+  <div id="choice" class="overlay hidden">
+    <div class="panel wide">
+      <h2 id="choiceTitle">CHOOSE YOUR CANON</h2>
+      <p id="choiceSub" class="note"></p>
+      <div id="choiceList" class="choices"></div>
+    </div>
+  </div>
+
+  <!-- ============ ENDING / CREDITS ============ -->
+  <div id="ending" class="overlay hidden">
+    <div class="panel wide">
+      <div class="ending-kicker" id="endingKicker">ENDING</div>
+      <h2 id="endingTitle"></h2>
+      <p id="endingBody"></p>
+      <div id="statsBox" class="stats"></div>
+      <div class="menu row">
+        <button id="btnEndCredits" class="mbtn primary">CREDITS</button>
+        <button id="btnEndTitle" class="mbtn">TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="credits" class="overlay hidden">
+    <div class="panel wide" id="creditsPanel">
+      <h2>CREDITS</h2>
+      <div id="creditScroll"></div>
+      <button id="btnCreditsBack" class="mbtn">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ ENDINGS GALLERY ============ -->
+  <div id="endings" class="overlay hidden">
+    <div class="panel">
+      <h2>CANONS</h2>
+      <p class="note">Four ways to be written. Four ways to stop being written.</p>
+      <div id="endingsList" class="choices"></div>
+      <button class="mbtn" id="btnEndingsClose">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ LOADER ============ -->
+  <div id="loader">
+    <div class="load-inner">
+      <div class="load-bar"><i id="loadFill"></i></div>
+      <div id="loadText">COMPILING BUILD 4411…</div>
+    </div>
+  </div>
+
+  <div id="tapToStart" class="hidden"><span>TAP OR PRESS ANY KEY TO BEGIN</span></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
