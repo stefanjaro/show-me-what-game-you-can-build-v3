@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Corporate Climb: The Existential Escalator</title>
+<meta name="description" content="An original three.js browser game." />
+<link rel="stylesheet" href="styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="ui">
+  <div id="titleScreen" class="screen">
+    <div class="card">
+      <h1>CORPORATE CLIMB</h1>
+      <h2>The Existential Escalator</h2>
+      <p class="tag">A three.js adventure about climbing the ladder nobody asked for.</p>
+      <button id="startBtn" class="btn">START CLIMBING</button>
+      <p class="hint">Desktop: WASD + Space + Shift + Mouse. Mobile: on-screen controls.</p>
+    </div>
+  </div>
+  <div id="hud" class="hidden">
+    <div id="actTitle"></div>
+    <div id="storyBox" class="hidden"></div>
+    <div id="healthBar"><div id="healthFill"></div></div>
+    <div id="objective"></div>
+    <div id="score"></div>
+  </div>
+  <div id="transition" class="screen hidden">
+    <div class="card">
+      <h2 id="transTitle"></h2>
+      <p id="transText"></p>
+      <button id="transBtn" class="btn">CONTINUE</button>
+    </div>
+  </div>
+  <div id="gameover" class="screen hidden">
+    <div class="card">
+      <h2>YOU WERE RESTRUCTURED</h2>
+      <p id="goText"></p>
+      <button id="retryBtn" class="btn">TRY AGAIN</button>
+    </div>
+  </div>
+  <div id="victory" class="screen hidden">
+    <div class="card">
+      <h2>YOU ARE NOW CEO OF EXISTENTIAL DREAD</h2>
+      <p id="vicText"></p>
+      <button id="replayBtn" class="btn">CLIMB AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile controls -->
+<div id="mobileControls" class="hidden">
+  <div id="joystick" class="stick">
+    <div id="stickKnob" class="knob"></div>
+  </div>
+  <div class="buttons">
+    <button id="btnJump" class="mBtn">JUMP</button>
+    <button id="btnAction" class="mBtn">ACT</button>
+    <button id="btnCrouch" class="mBtn">CROUCH</button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

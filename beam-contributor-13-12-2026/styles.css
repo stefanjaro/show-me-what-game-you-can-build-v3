@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0d1a; font-family: 'Segoe UI', system-ui, sans-serif; color: #e8ecff; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,7,20,0.85); pointer-events: auto; }
+.screen.hidden { display: none; }
+.card { background: linear-gradient(135deg,#1a1f3a,#0f1228); border: 1px solid #4a5bff; border-radius: 16px; padding: 28px; max-width: 520px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+h1 { font-size: clamp(28px,6vw,46px); letter-spacing: 2px; background: linear-gradient(90deg,#7aa2ff,#ff7ad9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { font-size: clamp(18px,4vw,26px); margin: 8px 0 16px; color: #b8c6ff; }
+.tag { color: #9aa; margin-bottom: 18px; }
+.btn { background: linear-gradient(90deg,#4a5bff,#ff4a9e); border: none; color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 16px; cursor: pointer; font-weight: 700; }
+.btn:active { transform: scale(0.97); }
+.hint { font-size: 12px; color: #778; margin-top: 14px; }
+
+#hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+#hud.hidden { display: none; }
+#actTitle { font-weight: 700; font-size: 16px; color: #ffd37a; text-shadow: 0 1px 3px #000; }
+#storyBox { background: rgba(0,0,0,0.6); padding: 8px 12px; border-radius: 8px; font-size: 14px; max-width: 60%; }
+#healthBar { width: 180px; height: 12px; background: #222; border-radius: 6px; overflow: hidden; border: 1px solid #555; }
+#healthFill { height: 100%; width: 100%; background: linear-gradient(90deg,#4aff7a,#ffaa4a); transition: width 0.2s; }
+#objective { font-size: 13px; color: #cfe; }
+#score { font-size: 13px; color: #ffa; }
+
+#mobileControls { position: fixed; inset: 0; pointer-events: none; z-index: 9; }
+#mobileControls.hidden { display: none; }
+.stick { position: absolute; left: 20px; bottom: 20px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); pointer-events: auto; touch-action: none; }
+.knob { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(120,160,255,0.6); pointer-events: none; }
+.buttons { position: absolute; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+.mBtn { padding: 12px 16px; border-radius: 10px; border: none; background: rgba(74,91,255,0.7); color: #fff; font-weight: 700; font-size: 13px; touch-action: manipulation; }
+
+@media (min-width: 900px) { #mobileControls { display: none !important; } }
