@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05060f" />
+<meta name="description" content="FILE THE UNIVERSE — an epic three.js comedy about an intern, a bureaucracy, and the paperwork at the end of everything." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>FILE THE UNIVERSE</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="apple-touch-icon" href="favicon.svg" />
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="scene"></div>
+
+  <div id="vignette"></div>
+  <div id="scanlines"></div>
+  <div id="flash"></div>
+  <div id="damage-vignette"></div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-corner tl">
+      <div id="chapter-tag">CHAPTER 1</div>
+      <div id="objective">—</div>
+      <div id="objective-bar"><i></i></div>
+    </div>
+    <div class="hud-corner tr">
+      <div id="score-row"><span class="lbl">SCORE</span><span id="score">0</span></div>
+      <div id="combo" class="hidden"><span id="combo-x">x2</span><span class="lbl">COMBO</span></div>
+      <div class="hud-buttons">
+        <button id="btn-sound" class="mini-btn" title="Toggle sound" aria-label="Toggle sound">♪</button>
+        <button id="btn-pause" class="mini-btn" title="Pause" aria-label="Pause">II</button>
+      </div>
+    </div>
+    <div class="hud-corner bl">
+      <div id="hp-wrap" class="hidden">
+        <div class="hp-label">MORALE</div>
+        <div id="hp-pips"></div>
+      </div>
+    </div>
+    <div class="hud-corner br">
+      <div id="timer-wrap" class="hidden">
+        <div class="hp-label">TIME</div>
+        <div id="timer">0.0</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="radio"></div>
+
+  <!-- ===================== BATTLE UI (chapter 5) ===================== -->
+  <div id="battle-ui" class="hidden">
+    <div id="enemy-hud">
+      <div class="b-name">CANDACE, REGIONAL MANAGER</div>
+      <div class="b-bar"><i id="enemy-bar"></i><span id="enemy-hp">40</span></div>
+      <div id="intent"><span class="i-tag">INTENT</span><span id="intent-text">—</span></div>
+      <div id="enemy-block" class="hidden">BLOCK 0</div>
+    </div>
+    <div id="player-hud">
+      <div class="b-name">MORALE</div>
+      <div class="b-bar small"><i id="player-bar"></i><span id="player-hp">12</span></div>
+      <div class="b-row">
+        <div id="energy"><b>3</b><span>ENERGY</span></div>
+        <div id="block-pip" class="hidden">BLOCK 0</div>
+        <div id="deck-count">DECK 12 · DISCARD 3</div>
+      </div>
+    </div>
+    <div id="hand"></div>
+    <button id="end-turn">END TURN</button>
+    <div id="battle-log"></div>
+  </div>
+
+  <!-- ===================== CHAPTER CARD ===================== -->
+  <div id="chapter-card" class="hidden">
+    <div class="cc-rule"></div>
+    <div class="cc-num"></div>
+    <div class="cc-title"></div>
+    <div class="cc-sub"></div>
+    <div class="cc-rule"></div>
+  </div>
+
+  <!-- ===================== DIALOGUE ===================== -->
+  <div id="dialogue" class="hidden">
+    <div class="dlg-panel">
+      <div class="dlg-speaker"><span class="dlg-avatar"></span><span id="dlg-name">BEEP-7</span></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-more" class="hidden">▶</div>
+    </div>
+    <div id="choices"></div>
+  </div>
+
+  <div id="narrate" class="hidden"><div id="narrate-text"></div></div>
+
+  <!-- ===================== TOUCH CONTROLS ===================== -->
+  <div id="touch" class="hidden">
+    <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
+    <div id="touch-buttons">
+      <button id="tb-dash" class="tbtn">DASH</button>
+      <button id="tb-fire" class="tbtn big">FIRE</button>
+      <button id="tb-act" class="tbtn big">USE</button>
+    </div>
+  </div>
+
+  <!-- ===================== TITLE ===================== -->
+  <div id="title-screen">
+    <div class="ts-bg"></div>
+    <div class="ts-inner">
+      <div class="ts-kicker">DEPARTMENT OF APOCALYPTIC RECLAMATION</div>
+      <h1 class="ts-title"><span>FILE</span><span>THE</span><span>UNIVERSE</span></h1>
+      <div class="ts-sub">An Internship in Apocalyptic Paperwork</div>
+      <div class="ts-blurb">It is Friday. The sun is going out of business.<br/>You are an intern. Someone has to do the paperwork.</div>
+      <div class="ts-buttons">
+        <button id="btn-start" class="big-btn">CLOCK IN</button>
+        <button id="btn-help" class="ghost-btn">CONTROLS</button>
+      </div>
+      <div class="ts-diff">
+        <span class="lbl">DIFFICULTY</span>
+        <button class="diff-btn sel" data-diff="standard">STANDARD</button>
+        <button class="diff-btn" data-diff="hard">DEPARTMENTAL</button>
+      </div>
+      <div id="help-panel" class="hidden">
+        <div class="help-col">
+          <h3>DESKTOP</h3>
+          <p><b>WASD</b> / Arrows — move</p>
+          <p><b>Mouse</b> — aim &amp; shoot</p>
+          <p><b>Space / E</b> — use, talk, pick up</p>
+          <p><b>Shift</b> — dash</p>
+          <p><b>Esc / P</b> — pause</p>
+        </div>
+        <div class="help-col">
+          <h3>MOBILE</h3>
+          <p><b>Left thumb</b> — virtual stick</p>
+          <p><b>FIRE</b> — shoot (auto-aim)</p>
+          <p><b>USE</b> — interact / pick up</p>
+          <p><b>DASH</b> — dodge roll</p>
+        </div>
+      </div>
+      <div class="ts-foot">Made with three.js · headphones recommended · contains paperwork</div>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE ===================== -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="ov-card">
+      <h2>PAUSED</h2>
+      <p class="ov-sub">The universe is not going anywhere. It is, in fact, going nowhere permanently.</p>
+      <div class="ov-buttons">
+        <button id="btn-resume" class="big-btn">RESUME</button>
+        <button id="btn-restart-ch" class="ghost-btn">RESTART CHAPTER</button>
+        <button id="btn-quit" class="ghost-btn">ABANDON SHIFT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DEATH ===================== -->
+  <div id="death-screen" class="overlay hidden">
+    <div class="ov-card">
+      <h2 id="death-title">TERMINATED</h2>
+      <p class="ov-sub" id="death-sub">You have been removed from the org chart.</p>
+      <div class="ov-buttons">
+        <button id="btn-retry" class="big-btn">FILE AN APPEAL</button>
+        <button id="btn-death-quit" class="ghost-btn">CLOCK OUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== END ===================== -->
+  <div id="end-screen" class="overlay hidden">
+    <div class="ov-card wide">
+      <div class="end-stamp">APPROVED</div>
+      <h2 id="end-title">QUARTER CLOSED</h2>
+      <p class="ov-sub" id="end-sub"></p>
+      <div id="end-stats"></div>
+      <div id="end-rank"></div>
+      <div class="ov-buttons">
+        <button id="btn-again" class="big-btn">CLOCK IN AGAIN</button>
+        <button id="btn-teaser" class="ghost-btn">QUARTER 2?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TEASER ===================== -->
+  <div id="teaser-screen" class="overlay hidden">
+    <div class="ov-card wide teaser">
+      <div class="teaser-line"></div>
+      <h2>PREPARE FOR QUARTER 2</h2>
+      <p class="ov-sub">
+        COMING SOON:<br /><br />
+        <b>QUARTER 2: THE EXPANSION</b><br />
+        New cube. New interns. Same cube.<br /><br />
+        <span class="small">In this quarter, Kevin discovers that the filing cabinet goes all the way down.
+        He also discovers he has a second internship. The second internship is also him.</span>
+      </p>
+      <div class="ov-buttons"><button id="btn-teaser-back" class="big-btn">BACK TO QUARTER 1</button></div>
+    </div>
+  </div>
+
+  <!-- ===================== LOADER ===================== -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-logo">FILE THE UNIVERSE</div>
+      <div class="loader-bar"><i></i></div>
+      <div class="loader-note" id="loader-note">Warming up the printer…</div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
