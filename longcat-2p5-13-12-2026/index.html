@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>HEAVEN, INC. — Internship of a Lifetime</title>
+<link rel="stylesheet" href="./css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>😇</text></svg>">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="ui">
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-left">
+      <div id="hud-chapter">PROLOGUE</div>
+      <div id="hud-sub">Heaven, Inc.</div>
+    </div>
+    <div id="hud-right">
+      <div class="hud-stat" id="hud-miracles-wrap" title="Miracles performed">
+        <span class="hud-ico">✨</span><span id="hud-miracles">0</span>
+      </div>
+      <div class="hud-stat" id="hud-chaos-wrap" title="Chaos generated">
+        <span class="hud-ico">🔥</span><span id="hud-chaos">0%</span>
+      </div>
+      <button id="btn-mute" class="icon-btn" title="Sound on/off">🔊</button>
+    </div>
+  </div>
+
+  <!-- big center meter (deal / server integrity) -->
+  <div id="meter-wrap" class="hidden">
+    <div id="meter-label">SERVER INTEGRITY</div>
+    <div id="meter-bar"><div id="meter-fill"></div></div>
+  </div>
+
+  <!-- contextual prompt -->
+  <div id="prompt" class="hidden"></div>
+
+  <!-- toast one-liners -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- dialogue -->
+  <div id="dialogue" class="hidden">
+    <div id="dlg-name">???</div>
+    <div id="dlg-text"></div>
+    <div id="dlg-next">▼ tap</div>
+    <div id="dlg-choices" class="hidden"></div>
+  </div>
+
+  <!-- virtual joystick -->
+  <div id="joy" class="hidden"><div id="joy-base"><div id="joy-knob"></div></div></div>
+
+  <!-- tap-to-fire button for mobile shooters -->
+  <div id="fire-btn" class="hidden">🔥</div>
+
+  <!-- chapter card -->
+  <div id="chaptercard" class="hidden">
+    <div id="cc-kicker">CHAPTER 1</div>
+    <div id="cc-title">MIRACLE SUPPORT</div>
+    <div id="cc-sub">Please hold. Your eternity depends on it.</div>
+  </div>
+
+  <!-- title screen -->
+  <div id="title">
+    <div id="title-inner">
+      <div id="title-kicker">YOU DIED. YOU GOT A JOB.</div>
+      <h1 id="title-logo">HEAVEN<span id="title-comma">,</span> INC.</h1>
+      <div id="title-tag">Internship of a Lifetime™</div>
+      <div id="title-buttons">
+        <button id="btn-start" class="big-btn">CLOCK IN</button>
+        <button id="btn-continue" class="big-btn ghost hidden">CLOCK BACK IN</button>
+      </div>
+      <div id="title-hint">best with sound on 🔊 &nbsp;·&nbsp; touch + keyboard supported</div>
+      <div id="title-foot">a totally serious corporate experience™</div>
+    </div>
+  </div>
+
+  <!-- ending screen -->
+  <div id="ending" class="hidden">
+    <div id="ending-inner">
+      <div id="end-kicker">EPILOGUE</div>
+      <h2 id="end-title">THE POLITE APOCALYPSE</h2>
+      <div id="end-text"></div>
+      <div id="end-stats"></div>
+      <button id="btn-again" class="big-btn">WORK ANOTHER SHIFT</button>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+  <div id="rotate-hint">↻ rotate your device for the full breakroom experience</div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
