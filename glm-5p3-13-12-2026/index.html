@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>LICH, PLEASE! — A Corporate Necromancy Action Game</title>
+<meta name="description" content="Fired by your Lich boss after 400 years of unpaid evil? File the paperwork. Climb the Doomspire. Mop first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0913; --ink2:#141024; --bone:#efe6d0; --bone-dim:#b9ae94;
+  --gold:#f5c95c; --green:#7df29b; --pink:#ff9ecb; --red:#ff5470; --purple:#a08cff;
+  --hud-bg:rgba(12,9,20,.72);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;color:var(--bone);
+  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#app{position:fixed;inset:0}
+#app canvas{display:block;width:100%;height:100%}
+
+/* ---------- overlays ---------- */
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse at 50% 42%,transparent 62%,rgba(5,3,10,.4) 100%)}
+#hurt-flash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(255,40,70,.45) 100%);transition:opacity .08s}
+#heal-flash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(90,255,150,.28) 100%);transition:opacity .3s}
+#vfx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.dmgnum{position:absolute;font-weight:700;font-size:clamp(15px,2.6vmin,24px);color:#fff;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.7);transform:translate(-50%,-50%);will-change:transform,opacity}
+.dmgnum.big{color:var(--gold)}
+.dmgnum.hurt{color:var(--red)}
+.ono{position:absolute;font-family:'Pirata One',serif;font-size:clamp(28px,6vmin,58px);color:var(--gold);text-shadow:0 3px 0 #000,0 0 18px rgba(245,201,92,.5);transform:translate(-50%,-50%) rotate(var(--rot,-6deg)) scale(.3);will-change:transform,opacity;animation:onoPop .55s cubic-bezier(.2,2.4,.4,1) forwards}
+.ono.green{color:var(--green)}.ono.pink{color:var(--pink)}.ono.white{color:#fff}
+@keyframes onoPop{30%{transform:translate(-50%,-90%) rotate(var(--rot,-6deg)) scale(1.15)}100%{transform:translate(-50%,-150%) rotate(var(--rot,-6deg)) scale(1);opacity:0}}
+
+/* ---------- boot ---------- */
+#boot{position:fixed;inset:0;z-index:100;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#boot .skull{font-size:44px;animation:skFloat 1.4s ease-in-out infinite alternate}
+@keyframes skFloat{from{transform:translateY(-5px) rotate(-4deg)}to{transform:translateY(5px) rotate(4deg)}}
+#boot p{letter-spacing:.35em;font-size:13px;color:var(--bone-dim);text-transform:uppercase}
+#boot.done{display:none}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud.hidden{display:none}
+.tag{background:var(--hud-bg);border:1.5px solid rgba(239,230,208,.25);border-radius:10px;padding:5px 12px;font-weight:600;letter-spacing:.08em;font-size:clamp(11px,1.9vmin,14px)}
+.hud-tl{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.hud-tl .tag{border-left:3px solid var(--gold)}
+#wave-tag{font-size:clamp(10px,1.7vmin,12px);color:var(--bone-dim)}
+#forms{font-size:clamp(10px,1.8vmin,13px);color:var(--green);border-left:3px solid var(--green)}
+.hud-tr{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
+.icon-btn{width:42px;height:42px;border-radius:12px;background:var(--hud-bg);border:1.5px solid rgba(239,230,208,.3);color:var(--bone);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn:active{transform:scale(.92)}
+.hud-bl{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:5px;width:min(34vw,240px)}
+#hp-label{font-size:10px;letter-spacing:.28em;color:var(--bone-dim);font-weight:700}
+#hpwrap{height:18px;border-radius:10px;background:rgba(0,0,0,.55);border:1.5px solid rgba(239,230,208,.3);overflow:hidden;position:relative}
+#hpfill{height:100%;width:100%;background:linear-gradient(90deg,#38d95e,#7df29b);transition:width .18s ease;position:relative}
+#hpfill.low{background:linear-gradient(90deg,#c22545,#ff5470)}
+#hpfill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(0,0,0,.14) 8px 16px)}
+#hpnum{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+#dashdot{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.2em;color:var(--bone-dim);font-weight:700}
+#dashdot .dot{width:10px;height:10px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
+#dashdot .dot.ready{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+#bossbar{position:absolute;top:max(64px,calc(env(safe-area-inset-top) + 64px));left:50%;transform:translateX(-50%);width:min(72vw,520px);display:none;flex-direction:column;gap:4px;text-align:center}
+#bossbar.show{display:flex}
+#boss-name{font-family:'Pirata One',serif;font-size:clamp(16px,3.4vmin,26px);letter-spacing:.06em;text-shadow:0 2px 0 #000}
+#bosswrap{height:12px;border-radius:8px;background:rgba(0,0,0,.6);border:1.5px solid rgba(239,230,208,.35);overflow:hidden}
+#bossfill{height:100%;width:100%;background:linear-gradient(90deg,#7a2ae0,#c73b6e,#ff5470);transition:width .15s}
+
+/* ---------- banner ---------- */
+#banner{position:fixed;top:26%;left:0;right:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;opacity:0}
+#banner.show{animation:bannerIn 2.5s ease forwards}
+@keyframes bannerIn{0%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1.05)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#banner-big{font-family:'Pirata One',serif;font-size:clamp(34px,9vmin,76px);letter-spacing:.04em;color:var(--bone);text-shadow:0 4px 0 #000,0 0 34px rgba(245,201,92,.35);text-align:center;line-height:1}
+#banner-sub{font-size:clamp(12px,2.4vmin,17px);color:var(--gold);letter-spacing:.14em;font-weight:700;text-transform:uppercase;text-shadow:0 2px 0 #000;text-align:center;max-width:88vw}
+
+/* ---------- dialogue ---------- */
+#dlg{position:fixed;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 110px));transform:translateX(-50%) translateY(30px);width:min(92vw,640px);z-index:50;
+  background:rgba(10,8,18,.92);border:2px solid rgba(239,230,208,.35);border-radius:16px;padding:14px 16px 12px 118px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#dlg.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+#dlg-portrait{position:absolute;left:10px;top:-6px;width:96px;height:96px;image-rendering:pixelated}
+#dlg-portrait{border-radius:12px;border:2px solid rgba(239,230,208,.35);background:#171225;transform:translateY(-8px)}
+#dlg-name{font-family:'Pirata One',serif;font-size:clamp(15px,3vmin,22px);color:var(--gold);letter-spacing:.05em;margin-bottom:4px}
+#dlg-text{font-size:clamp(13px,2.5vmin,17px);line-height:1.45;min-height:2.9em;color:var(--bone)}
+#dlg-hint{position:absolute;right:14px;bottom:8px;font-size:10px;color:var(--bone-dim);letter-spacing:.18em;animation:hintBlink 1.2s infinite}
+@keyframes hintBlink{50%{opacity:.25}}
+#dlg-choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#dlg-choices button{pointer-events:auto;text-align:left;background:rgba(239,230,208,.08);border:1.5px solid rgba(239,230,208,.3);color:var(--bone);border-radius:10px;padding:9px 12px;font-size:clamp(12px,2.4vmin,15px);cursor:pointer;font-family:inherit;line-height:1.3}
+#dlg-choices button::before{content:"▸ ";color:var(--gold)}
+#dlg-choices button:hover,#dlg-choices button:active{background:rgba(245,201,92,.15);border-color:var(--gold)}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(8,6,14,.78);backdrop-filter:blur(3px);padding:20px}
+.screen.show{display:flex}
+.card{background:var(--ink2);border:2.5px solid rgba(239,230,208,.4);border-radius:20px;padding:26px 30px;max-width:min(92vw,560px);text-align:center;box-shadow:0 18px 70px rgba(0,0,0,.7);animation:cardPop .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes cardPop{from{transform:scale(.8);opacity:0}}
+h1.biglogo{font-family:'Pirata One',serif;font-size:clamp(52px,13vmin,110px);line-height:.92;color:var(--bone);text-shadow:0 5px 0 #000,0 0 44px rgba(245,201,92,.3);letter-spacing:.02em}
+h1.biglogo em{font-style:normal;color:var(--gold)}
+.subtitle{color:var(--bone-dim);letter-spacing:.3em;font-size:clamp(10px,2vmin,14px);text-transform:uppercase;margin-top:10px}
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:28px;width:min(78vw,320px)}
+.btn{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:.1em;font-size:clamp(13px,2.8vmin,17px);padding:13px 18px;border-radius:14px;border:2px solid rgba(239,230,208,.4);background:rgba(239,230,208,.06);color:var(--bone);cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.btn:hover,.btn:active{transform:translateY(-2px) scale(1.02);background:rgba(245,201,92,.14);border-color:var(--gold)}
+.btn.primary{background:linear-gradient(180deg,rgba(245,201,92,.25),rgba(245,201,92,.1));border-color:var(--gold);color:var(--gold)}
+.btn.danger{border-color:rgba(255,84,112,.6);color:#ff8ba0}
+.btn:disabled{opacity:.35;cursor:default;transform:none!important}
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1}
+#diffsel{display:flex;flex-direction:column;gap:8px;margin-top:26px;width:min(78vw,340px)}
+.diff-btn{text-align:left;border:1.5px solid rgba(239,230,208,.25);background:rgba(239,230,208,.04);border-radius:12px;padding:10px 14px;color:var(--bone);cursor:pointer;font-family:inherit}
+.diff-btn strong{display:block;font-size:clamp(13px,2.6vmin,16px);letter-spacing:.08em}
+.diff-btn span{font-size:clamp(10px,2vmin,12px);color:var(--bone-dim)}
+.diff-btn.sel{border-color:var(--gold);background:rgba(245,201,92,.12)}
+.diff-btn.sel strong{color:var(--gold)}
+.footnote{margin-top:26px;font-size:10px;color:var(--bone-dim);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+
+/* how to play */
+.howgrid{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;text-align:left;margin:16px 0;font-size:clamp(11px,2.2vmin,14px)}
+.howgrid b{color:var(--gold);white-space:nowrap;font-weight:700}
+#screen-how .card{max-width:min(94vw,600px)}
+
+/* perk select */
+#perk-title{font-family:'Pirata One',serif;font-size:clamp(22px,4.6vmin,34px);color:var(--gold)}
+#perk-sub{color:var(--bone-dim);font-size:clamp(11px,2.2vmin,14px);margin-top:4px}
+#perk-cards{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+.perk-card{width:min(26vw,170px);min-width:130px;border:2px solid rgba(239,230,208,.3);border-radius:16px;background:rgba(239,230,208,.05);padding:16px 12px;cursor:pointer;transition:transform .15s,border-color .15s,background .15s;display:flex;flex-direction:column;gap:8px}
+.perk-card:hover,.perk-card:active{transform:translateY(-6px) rotate(-1deg);border-color:var(--gold);background:rgba(245,201,92,.12)}
+.perk-card .p-icon{font-size:30px}
+.perk-card .p-name{font-weight:700;color:var(--gold);font-size:clamp(12px,2.4vmin,15px);letter-spacing:.04em}
+.perk-card .p-desc{font-size:clamp(10px,2vmin,12px);color:var(--bone-dim);line-height:1.35;flex:1}
+.perk-card .p-cta{font-size:10px;letter-spacing:.2em;color:var(--green);text-transform:uppercase;font-weight:700}
+
+/* floor intro card */
+#floor-num{font-family:'Pirata One',serif;font-size:clamp(15px,3vmin,22px);color:var(--green);letter-spacing:.24em;text-transform:uppercase}
+#floor-name{font-family:'Pirata One',serif;font-size:clamp(30px,7vmin,54px);color:var(--bone);margin:6px 0 4px;text-shadow:0 3px 0 #000}
+#floor-desc{color:var(--bone-dim);font-size:clamp(12px,2.6vmin,16px);line-height:1.4;max-width:70vw}
+#floor-flavor{margin-top:14px;font-size:clamp(10px,2.2vmin,13px);color:var(--gold);font-style:italic}
+#btn-floor-go{margin-top:22px}
+
+/* rank + gameover */
+#rank-title{font-family:'Pirata One',serif;font-size:clamp(34px,8vmin,60px)}
+#rank-title.s{color:var(--gold)}#rank-title.a{color:var(--green)}#rank-title.b{color:var(--purple)}#rank-title.c{color:var(--bone-dim)}
+#rank-line{color:var(--bone-dim);margin-top:8px;font-size:clamp(11px,2.4vmin,15px)}
+#go-title{font-family:'Pirata One',serif;font-size:clamp(36px,9vmin,64px);color:var(--red);text-shadow:0 4px 0 #000}
+#go-line{color:var(--bone-dim);margin:12px 0 22px;font-size:clamp(12px,2.6vmin,16px);max-width:60vw;line-height:1.45}
+
+/* ending slides */
+#screen-endslides{background:rgba(6,4,12,.9)}
+#end-text{max-width:min(84vw,560px);font-size:clamp(15px,3.4vmin,24px);line-height:1.6;text-align:center;font-weight:600;text-shadow:0 2px 6px #000;animation:slideIn .6s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px)}}
+#end-hint{position:fixed;bottom:26px;font-size:11px;letter-spacing:.24em;color:var(--bone-dim);text-transform:uppercase;animation:hintBlink 1.3s infinite}
+#credits-list{text-align:center;font-size:clamp(11px,2.4vmin,14px);color:var(--bone-dim);line-height:2;margin:16px 0}
+#credits-list b{color:var(--bone)}
+#survey{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}
+.skull{font-size:30px;cursor:pointer;filter:grayscale(1) brightness(.5);transition:filter .15s,transform .15s;background:none;border:none}
+.skull:hover{transform:scale(1.25) rotate(-6deg)}
+#survey-msg{min-height:20px;font-size:clamp(10px,2.2vmin,13px);color:var(--gold);font-style:italic;margin-bottom:14px}
+
+/* ---------- touch controls ---------- */
+#touch{position:fixed;inset:0;z-index:25;pointer-events:none;display:none}
+#touch.show{display:block}
+#joy-zone{position:absolute;left:0;bottom:0;width:55%;height:62%;pointer-events:auto}
+#joy-base{position:absolute;width:110px;height:110px;border-radius:50%;border:2.5px solid rgba(239,230,208,.35);background:rgba(12,9,20,.35);display:none}
+#joy-knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(245,201,92,.5);border:2px solid var(--gold);display:none}
+.tbtn{position:absolute;pointer-events:auto;border-radius:50%;border:2.5px solid rgba(239,230,208,.4);background:rgba(12,9,20,.55);color:var(--bone);font-family:'Space Grotesk';font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:.06em}
+.tbtn:active,.tbtn.pressed{background:rgba(245,201,92,.3);border-color:var(--gold);transform:scale(.93)}
+#btn-atk{right:max(18px,env(safe-area-inset-right) + 8px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);width:92px;height:92px;font-size:15px}
+#btn-dash{right:calc(max(18px,env(safe-area-inset-right) + 8px) + 104px);bottom:max(16px,env(safe-area-inset-bottom));width:72px;height:72px;font-size:13px}
+#btn-throw{right:max(18px,env(safe-area-inset-right) + 8px);bottom:max(16px,env(safe-area-inset-bottom));width:76px;height:76px;font-size:12px;display:none}
+#btn-throw.unlock{display:flex}
+.tbtn .tsub{font-size:9px;color:var(--bone-dim);margin-top:2px}
+#cd-ring{position:absolute;inset:-3px;border-radius:50%;border:3px solid transparent;border-top-color:var(--gold);display:none;pointer-events:none;transform:rotate(-90deg)}
+
+/* small screens: shrink dialogue padding so portrait fits */
+@media (max-width:600px){
+  #dlg{padding:12px 12px 10px 104px;left:4vw;width:min(92vw,560px)}
+  #dlg-portrait{width:80px;height:80px}
+  .hud-bl{width:38vw}
+}
+@media (max-height:520px){ /* landscape phones */
+  #dlg{bottom:max(8px,env(safe-area-inset-bottom) + 6px)}
+  #banner{top:18%}
+  #bossbar{top:max(50px,calc(env(safe-area-inset-top) + 50px))}
+  .hud-bl{width:26vw}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="vignette"></div>
+<div id="hurt-flash"></div>
+<div id="heal-flash"></div>
+<div id="vfx"></div>
+
+<div id="hud" class="hidden">
+  <div class="hud-tl">
+    <div class="tag" id="floor-tag">BASEMENT</div>
+    <div class="tag" id="wave-tag">WAVE 1/3</div>
+    <div class="tag" id="forms">FORM 66B • 0/5</div>
+  </div>
+  <div class="hud-tr">
+    <button class="icon-btn" id="btn-mute" title="Sound">♪</button>
+    <button class="icon-btn" id="btn-pause" title="Pause">II</button>
+  </div>
+  <div class="hud-bl">
+    <div id="hp-label">MOTIVATION</div>
+    <div id="hpwrap"><div id="hpfill"></div><div id="hpnum">100</div></div>
+    <div id="dashdot"><span class="dot ready" id="dash-dot"></span>DASH</div>
+  </div>
+  <div id="bossbar">
+    <div id="boss-name">BOSS</div>
+    <div id="bosswrap"><div id="bossfill"></div></div>
+  </div>
+</div>
+
+<div id="touch">
+  <div id="joy-zone"><div id="joy-base"></div><div id="joy-knob"></div></div>
+  <button class="tbtn" id="btn-atk">MOP<span class="tsub">HOLD</span></button>
+  <button class="tbtn" id="btn-dash">DASH<span class="tsub">SPACE</span></button>
+  <button class="tbtn" id="btn-throw">STAPLER<span class="tsub">AUTO-AIM</span></button>
+</div>
+
+<div id="banner"><div id="banner-big"></div><div id="banner-sub"></div></div>
+
+<div id="dlg">
+  <canvas id="dlg-portrait" width="96" height="96"></canvas>
+  <div id="dlg-name"></div>
+  <div id="dlg-text"></div>
+  <div id="dlg-choices"></div>
+  <div id="dlg-hint">CLICK / TAP ▸</div>
+</div>
+
+<div class="screen show" id="screen-title">
+  <button class="icon-btn" id="btn-mute-title" style="position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));pointer-events:auto">♪</button>
+  <h1 class="biglogo">LICH, <em>PLEASE!</em></h1>
+  <div class="subtitle">A Corporate Necromancy Action Game</div>
+  <div id="diffsel">
+    <button class="diff-btn sel" data-diff="easy"><strong>☕ UNPAID INTERN</strong><span>Casual evil. Bigger margins for error (and mopping).</span></button>
+    <button class="diff-btn" data-diff="normal"><strong>💼 SALARIED HENCHMAN</strong><span>The intended experience. Unpaid, but with DIGNITY.</span></button>
+    <button class="diff-btn" data-diff="hard"><strong>📈 MIDDLE MANAGEMENT</strong><span>For masochists with 401(k) dreams. Everything hits harder.</span></button>
+  </div>
+  <div class="menu">
+    <button class="btn primary" id="btn-new">NEW CAREER</button>
+    <button class="btn" id="btn-continue" style="display:none">CONTINUE SHIFT</button>
+    <button class="btn" id="btn-how">EMPLOYEE HANDBOOK</button>
+  </div>
+  <div class="footnote">400 years of loyal evil • zero promotions • one mop</div>
+</div>
+
+<div class="screen" id="screen-how">
+  <div class="card">
+    <h1 class="biglogo" style="font-size:clamp(26px,6vmin,44px)">EMPLOYEE HANDBOOK</h1>
+    <div class="howgrid" id="how-desktop">
+      <b>WASD / ARROWS</b><span>Move (this job has legs, use them)</span>
+      <b>MOUSE</b><span>Aim your mop-related activities</span>
+      <b>LEFT CLICK</b><span>Swing the sacred mop (hold to keep swinging)</span>
+      <b>RIGHT CLICK / F</b><span>Hurl the cursed stapler (unlocks Floor 1)</span>
+      <b>SPACE / SHIFT</b><span>Dash (briefly untouchable — like your ego)</span>
+      <b>ESC</b><span>Pause (unpaid break)</span>
+    </div>
+    <div class="howgrid" id="how-mobile" style="display:none">
+      <b>LEFT THUMB</b><span>Drag anywhere on the left to move</span>
+      <b>MOP button</b><span>Hold to mop your problems away</span>
+      <b>DASH button</b><span>Dodge through danger (you're briefly untouchable)</span>
+      <b>STAPLER button</b><span>Auto-aims at the nearest undead coworker</span>
+    </div>
+    <p style="color:var(--bone-dim);font-size:clamp(11px,2.2vmin,13px);margin:10px 0 16px">Tip: red circles on the floor are management's way of saying "move." Red means move.</p>
+    <button class="btn" id="btn-how-back">BACK TO WORK</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-pause">
+  <div class="card">
+    <h1 class="biglogo" style="font-size:clamp(30px,7vmin,52px)">COFFEE BREAK</h1>
+    <p style="color:var(--bone-dim);margin:8px 0 20px;font-size:clamp(11px,2.2vmin,14px)">(unpaid, per company policy 4.66-B)</p>
+    <div class="menu">
+      <button class="btn primary" id="btn-resume">RESUME SHIFT</button>
+      <button class="btn" id="btn-restart">RESTART FLOOR</button>
+      <button class="btn" id="btn-sound">SOUND: ON</button>
+      <button class="btn danger" id="btn-quit">RESIGN TO TITLE</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-perk">
+  <div class="card" style="background:transparent;border:none;box-shadow:none">
+    <div id="perk-title">ELEVATOR BENEFITS ENROLLMENT</div>
+    <div id="perk-sub">HR (the elevator) has authorized ONE (1) perk. Choose wisely. Enrollment closes when the doors open.</div>
+    <div id="perk-cards"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-floorcard">
+  <div class="card">
+    <div id="floor-num">FLOOR B1</div>
+    <div id="floor-name">ORIENTATION</div>
+    <div id="floor-desc">Where careers begin. And end. And begin again, as skeletons.</div>
+    <div id="floor-flavor">"Welcome aboard! Your desk is the one with the cobweb." — Brad, Onboarding</div>
+    <button class="btn primary" id="btn-floor-go">BEGIN SHIFT</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-rank">
+  <div class="card">
+    <div style="color:var(--bone-dim);letter-spacing:.3em;font-size:11px">FLOOR PERFORMANCE REVIEW</div>
+    <div id="rank-title" class="s">S</div>
+    <div id="rank-line"></div>
+    <div id="rank-sub" style="color:var(--gold);font-style:italic;margin-top:8px;font-size:clamp(10px,2.2vmin,13px)"></div>
+    <button class="btn primary" id="btn-rank-ok" style="margin-top:20px">ACCEPT FEEDBACK</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-gameover">
+  <div class="card">
+    <div id="go-title">TERMINATED.</div>
+    <div id="go-line">Your death has been logged as "voluntary unpaid overtime." HR is thrilled. You are deceased.</div>
+    <div class="menu">
+      <button class="btn primary" id="btn-retry">DISPUTE (RETRY FLOOR)</button>
+      <button class="btn danger" id="btn-goquit">RESIGN TO TITLE</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-endslides">
+  <div id="end-text"></div>
+  <div id="end-hint">TAP TO CONTINUE</div>
+</div>
+
+<div class="screen" id="screen-credits">
+  <div class="card" style="max-width:min(94vw,540px)">
+    <h1 class="biglogo" style="font-size:clamp(30px,7vmin,54px)">NEW CEO HIRING POLICY</h1>
+    <div id="credits-list">
+      <b>GARY</b> — Chief Executive Mopper<br>
+      <b>MORTIMER</b> — Unpaid Intern (onboarding pending)<br>
+      <b>EL</b> — Elevator, Head of Vertical Transport & Passive Aggression<br>
+      <b>THE SKELETONS</b> — Now receiving PAY (in souls)<br><br>
+      <b>Built by</b> — GLM-5.3, an AI that has never held a job, a mop, or a soul.
+    </div>
+    <div style="color:var(--bone-dim);font-size:clamp(10px,2vmin,12px);letter-spacing:.12em;margin-bottom:12px">RATE YOUR "LICH, PLEASE!" EXPERIENCE</div>
+    <div id="survey">
+      <button class="skull" data-v="1">💀</button><button class="skull" data-v="2">💀</button><button class="skull" data-v="3">💀</button><button class="skull" data-v="4">💀</button><button class="skull" data-v="5">💀</button>
+    </div>
+    <div id="survey-msg"></div>
+    <button class="btn primary" id="btn-credits-done">RETURN TO TITLE</button>
+  </div>
+</div>
+
+<div id="boot">
+  <div class="skull">💀</div>
+  <p>Summoning the Doomspire…</p>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
