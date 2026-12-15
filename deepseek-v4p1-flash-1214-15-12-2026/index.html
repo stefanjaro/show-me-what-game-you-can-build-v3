@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0724" />
+  <title>ACTING GOD — A Cosmic Probation in Four Acts</title>
+  <meta name="description" content="One typo in HR. One unprepared clerk. One universe that needs a firm hand and perhaps a nap. A four-act 3D comedy adventure." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0724'/%3E%3Ccircle cx='32' cy='30' r='15' fill='%23ffd23f'/%3E%3Cellipse cx='32' cy='14' rx='20' ry='6' fill='none' stroke='%236ff2c1' stroke-width='4'/%3E%3Ccircle cx='25' cy='28' r='2.6' fill='%230b0724'/%3E%3Ccircle cx='39' cy='28' r='2.6' fill='%230b0724'/%3E%3Cpath d='M25 37c4 4 10 4 14 0' fill='none' stroke='%230b0724' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" data-state="loading">
+    <canvas id="scene" aria-label="Acting God game view"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="grain" aria-hidden="true"></div>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud" class="hidden" aria-live="off">
+      <div class="hud-bar">
+        <div class="hud-brand">
+          <span class="hud-kicker" id="hud-kicker"></span>
+          <span class="hud-name" id="hud-name"></span>
+        </div>
+        <div class="hud-meters" id="hud-meters"></div>
+        <div class="hud-side">
+          <div class="hearts" id="hud-hearts"></div>
+          <button class="icon-btn" id="btn-pause" aria-label="Pause game" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-mute" aria-label="Toggle sound" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="mute-icon"></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hud-below">
+        <div class="hud-pill" id="hud-objective"></div>
+        <div class="hud-extra" id="hud-extra"></div>
+      </div>
+      <div class="hud-actions" id="hud-actions"></div>
+    </div>
+
+    <!-- ============ IN-GAME COMMS ============ -->
+    <div id="comms" class="comms" aria-live="polite">
+      <div class="comms-avatar" id="comms-avatar"></div>
+      <div class="comms-body">
+        <div class="comms-name" id="comms-name"></div>
+        <div class="comms-text" id="comms-text"></div>
+      </div>
+    </div>
+
+    <!-- ============ WAVE / LEVEL BANNER ============ -->
+    <div id="banner" class="banner" aria-live="polite">
+      <div class="banner-inner">
+        <div class="banner-kicker" id="banner-kicker"></div>
+        <div class="banner-title" id="banner-title"></div>
+        <div class="banner-sub" id="banner-sub"></div>
+      </div>
+    </div>
+
+    <div id="float-layer" aria-hidden="true"></div>
+
+    <!-- ============ TITLE ============ -->
+    <section id="screen-title" class="screen title-screen hidden">
+      <div class="title-panel">
+        <div class="title-eyebrow"><span class="dot"></span> OMNICOSMOS LLC PRESENTS <span class="dot"></span></div>
+        <h1 class="logo" aria-label="Acting God">
+          <span class="logo-acting">ACTING</span>
+          <span class="logo-god-wrap">
+            <span class="logo-god">G<span class="logo-o">O<i class="logo-halo" aria-hidden="true"></i></span>D</span>
+          </span>
+        </h1>
+        <div class="title-sub">A COSMIC PROBATION IN FOUR ACTS</div>
+        <p class="title-blurb">One typo in HR. One unprepared clerk. One universe that needs a firm hand and perhaps a nap.</p>
+        <div class="title-actions">
+          <button class="btn btn-primary btn-xl" id="btn-start">
+            <span>BEGIN PROBATION</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="title-actions-row">
+            <button class="btn btn-ghost" id="btn-help">How to Play</button>
+            <button class="btn btn-ghost btn-sound" id="btn-title-sound" aria-label="Toggle sound">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="mute-icon"></svg>
+              <span id="title-sound-label">Sound On</span>
+            </button>
+          </div>
+        </div>
+        <div class="title-foot">
+          <span class="foot-chip">4 ACTS</span>
+          <span class="foot-chip">4 GENRES</span>
+          <span class="foot-chip">1 QUESTIONABLE PROMOTION</span>
+        </div>
+      </div>
+      <div class="title-bottom">
+        <span>Mouse · Touch · Keyboard</span>
+        <span class="title-bottom-mid">No universe was harmed in the making of this probation. Much.</span>
+        <span>Best with sound on</span>
+      </div>
+    </section>
+
+    <!-- ============ ACT CARD ============ -->
+    <section id="screen-actcard" class="screen actcard hidden">
+      <div class="actcard-inner">
+        <div class="actcard-ornament left"></div>
+        <div class="actcard-numeral" id="actcard-numeral">ACT I</div>
+        <div class="actcard-rule"></div>
+        <h2 class="actcard-title" id="actcard-title"></h2>
+        <div class="actcard-sub" id="actcard-sub"></div>
+        <div class="actcard-ornament right"></div>
+      </div>
+      <div class="actcard-hint">tap / space to continue</div>
+    </section>
+
+    <!-- ============ STORY DIALOGUE ============ -->
+    <section id="screen-story" class="screen story-screen hidden" role="dialog" aria-modal="true" aria-label="Story">
+      <div class="story-shade"></div>
+      <button class="skip-btn" id="btn-story-skip">Skip scene <span>→</span></button>
+      <div class="dialogue-wrap">
+        <div class="dialogue-card" id="dialogue-card">
+          <div class="dialogue-avatar" id="dialogue-avatar"></div>
+          <div class="dialogue-content">
+            <div class="dialogue-head">
+              <div class="dialogue-speaker" id="dialogue-speaker"></div>
+              <div class="dialogue-role" id="dialogue-role"></div>
+            </div>
+            <div class="dialogue-text" id="dialogue-text"></div>
+            <div class="dialogue-foot">
+              <div class="dialogue-dots" id="dialogue-dots"></div>
+              <div class="dialogue-next" id="dialogue-next"><span>click / space</span><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAIL ============ -->
+    <section id="screen-fail" class="screen modal-screen hidden" role="dialog" aria-modal="true" aria-label="Probation alert">
+      <div class="modal-card fail-card">
+        <div class="stamp stamp-red">PROBATION ALERT</div>
+        <div class="modal-kicker" id="fail-kicker">PERFORMANCE ISSUE</div>
+        <h2 class="modal-title" id="fail-title"></h2>
+        <p class="modal-text" id="fail-text"></p>
+        <div class="modal-stats" id="fail-stats"></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btn-retry"><span id="btn-retry-label">TRY AGAIN</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="btn btn-ghost" id="btn-fail-title">Back to Title</button>
+        </div>
+        <p class="modal-fine">Failure has been recorded in your permanent record. Your permanent record is the universe.</p>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE ============ -->
+    <section id="screen-pause" class="screen modal-screen hidden" role="dialog" aria-modal="true" aria-label="Paused">
+      <div class="modal-card pause-card">
+        <div class="modal-kicker">DIVINE INTERMISSION</div>
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-text">Even God takes a lunch break. The universe will keep holding its breath.</p>
+        <div class="modal-actions modal-actions-col">
+          <button class="btn btn-primary" id="btn-resume">RESUME</button>
+          <button class="btn btn-ghost" id="btn-restart-act">Restart this act</button>
+          <button class="btn btn-ghost" id="btn-quit">Quit to Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HELP ============ -->
+    <section id="screen-help" class="screen modal-screen hidden" role="dialog" aria-modal="true" aria-label="How to play">
+      <div class="modal-card help-card">
+        <button class="icon-btn help-close" id="btn-help-close" aria-label="Close help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="modal-kicker">THE EMPLOYEE HANDBOOK</div>
+        <h2 class="modal-title">HOW TO GOD</h2>
+        <div class="help-grid">
+          <div class="help-item"><div class="help-num">01</div><div><h3>ACT I · THE SUN IS LATE</h3><p>Steer with your mouse, finger, or <kbd>WASD</kbd>/arrows. Dodge space hazards, grab stardust, and hold <kbd>SPACE</kbd>/<strong>BOOST</strong> to beat the clock.</p></div></div>
+          <div class="help-item"><div class="help-num">02</div><div><h3>ACT II · THE OCEANS HAVE LEFT THE CHAT</h3><p>Tap or click floating tiles to rotate their pipes. Connect the storm cloud to the sea before the tide goes out. Stuck? Ask Cheryl for a hint.</p></div></div>
+          <div class="help-item"><div class="help-num">03</div><div><h3>ACT III · THE MOON HAS BEEN REPOSSESSED</h3><p>Fly with mouse, finger, or keys. Your cannons fire themselves. Fill the HALLELUJAH metre, then unleash it with <kbd>SPACE</kbd> or the button.</p></div></div>
+          <div class="help-item"><div class="help-num">04</div><div><h3>ACT IV · THE PERFORMANCE REVIEW</h3><p>Move left and right. Catch feedback on your halo to return it. Dodge red-tape beams. A dead-centre catch is a double-damage RECEIPT.</p></div></div>
+        </div>
+        <div class="help-note">Every act plays differently on purpose. HR calls it “cross-functional synergy.” We call it “not getting bored.”</div>
+        <div class="modal-actions"><button class="btn btn-primary" id="btn-help-ok">GOT IT</button></div>
+      </div>
+    </section>
+
+    <!-- ============ ENDING ============ -->
+    <section id="screen-ending" class="screen ending-screen hidden" role="dialog" aria-modal="true" aria-label="Game complete">
+      <div class="ending-card">
+        <div class="stamp stamp-green">PROBATION COMPLETE</div>
+        <div class="modal-kicker">OMNICOSMOS LLC · CELESTIAL RESOURCES</div>
+        <h2 class="ending-title">GOD,<br/><span>NON-PROVISIONAL</span></h2>
+        <div class="ending-pending">(Six-Month Review Pending)</div>
+        <div class="rating-row">
+          <div class="rating-label">DIVINE PERFORMANCE RATING</div>
+          <div class="rating-stamp">MEETS EXPECTATIONS<small>highest rating available without a paragraph</small></div>
+        </div>
+        <div class="ending-stats" id="ending-stats"></div>
+        <p class="ending-note" id="ending-note"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btn-again">PLAY AGAIN <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="btn btn-ghost" id="btn-ending-title">Back to Title</button>
+        </div>
+        <div class="ending-fine">No universes were liquidated. One coffee machine remains broken and is now HR’s problem. · Made with Three.js, math, and mild existential dread.</div>
+      </div>
+    </section>
+
+    <!-- ============ LOADING / ERROR ============ -->
+    <section id="screen-loading" class="screen loading-screen">
+      <div class="loading-box">
+        <div class="loading-halo"></div>
+        <div class="loading-logo">ACTING GOD</div>
+        <div class="loading-text" id="loading-text">CREATING THE UNIVERSE…</div>
+        <div class="loading-bar"><i></i></div>
+      </div>
+    </section>
+    <section id="screen-error" class="screen modal-screen hidden">
+      <div class="modal-card">
+        <div class="modal-kicker">TECHNICAL DIFFICULTIES</div>
+        <h2 class="modal-title">HEAVEN NEEDS WEBGL</h2>
+        <p class="modal-text">Your browser could not open a 3D canvas. Try a recent version of Chrome, Firefox, Safari, or Edge with hardware acceleration switched on. Cheryl has filed a ticket on your behalf. It will be ignored promptly.</p>
+      </div>
+    </section>
+
+    <div id="rotate-hint" class="rotate-hint hidden">This universe looks best upright. Rotate your device for a wider view.</div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
